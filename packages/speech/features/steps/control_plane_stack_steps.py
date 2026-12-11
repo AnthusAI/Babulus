@@ -55,6 +55,18 @@ def step_repository_name(context, name: str) -> None:
     assert names == [name], names
 
 
+@then("the worker image repository expires images beyond the newest {count:d}")
+def step_repository_keeps_newest(context, count: int) -> None:
+    (repository,) = _resources_of(context, "AWS::ECR::Repository")
+    policy = json.loads(
+        repository["Properties"]["LifecyclePolicy"]["LifecyclePolicyText"]
+    )
+    (rule,) = policy["rules"]
+    assert rule["selection"]["countType"] == "imageCountMoreThan", rule
+    assert rule["selection"]["countNumber"] == count, rule
+    assert rule["action"]["type"] == "expire", rule
+
+
 @then("no logical resource id contains the old product name")
 def step_no_old_name(context) -> None:
     resources = _only_stack(context)["template"]["Resources"]

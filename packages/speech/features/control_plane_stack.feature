@@ -14,6 +14,13 @@ Feature: The control plane deploys as one Babulus stack that signs people in wit
     And the worker image repository is named "babulus-worker"
     And no logical resource id contains the old product name
 
+  Scenario: The worker image repository keeps only the newest images
+    Each worker image is several GB and is billed for storage every day it
+    stays. The Batch job definition pulls the newest push, so older images
+    are expired once more than five are stored.
+    Given the control plane app is synthesized
+    Then the worker image repository expires images beyond the newest 5
+
   Scenario: No app client accepts a password
     Given the control plane app is synthesized
     Then no Cognito app client allows USER_PASSWORD_AUTH

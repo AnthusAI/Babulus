@@ -16,7 +16,6 @@ def register(app: typer.Typer) -> None:
             False,
             "--once",
             help="Claim and process at most one job",
-            flag_value=True,
         ),
         video: bool = typer.Option(
             None,

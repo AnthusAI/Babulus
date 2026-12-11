@@ -730,6 +730,15 @@ class BackendStack(Stack):
             "WorkerImageRepo",
             repository_name="babulus-worker",
             removal_policy=RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
+            # Each worker image is several GB and costs storage every day it
+            # stays. The Batch job definition pulls :latest, which is always
+            # the newest push, so only the newest few are kept.
+            lifecycle_rules=[
+                ecr.LifecycleRule(
+                    description="Keep the 5 newest worker images",
+                    max_image_count=5,
+                )
+            ],
         )
         worker_image_tag = self.node.try_get_context("worker_image_tag") or "latest"
         worker_image_uri = f"{worker_repo.repository_uri}:{worker_image_tag}"

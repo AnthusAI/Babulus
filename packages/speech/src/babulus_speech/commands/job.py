@@ -82,9 +82,7 @@ def show_job(
 @app.command("delete")
 def delete_job(
     content_hash: str = typer.Option(..., "--hash", help="Job content hash."),
-    yes: bool = typer.Option(
-        False, "--yes", help="Skip confirmation.", flag_value=True
-    ),
+    yes: bool = typer.Option(False, "--yes", help="Skip confirmation."),
 ) -> None:
     """Delete a job and its audio artifact."""
     if not yes and not typer.confirm(f"Delete job {content_hash}?"):
@@ -176,7 +174,6 @@ def retry_job(
         False,
         "--force",
         help="Release a live claim, not just a stale one.",
-        flag_value=True,
     ),
 ) -> None:
     """Retry a failed job, or release a stuck claim."""

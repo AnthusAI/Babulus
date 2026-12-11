@@ -28,9 +28,7 @@ def cost_summary(
     to: str | None = typer.Option(
         None, "--to", help="End date (YYYY-MM-DD), inclusive."
     ),
-    daily: bool = typer.Option(
-        False, "--daily", help="Print one row per day.", flag_value=True
-    ),
+    daily: bool = typer.Option(False, "--daily", help="Print one row per day."),
 ) -> None:
     """View cost summary and optional daily breakdown."""
     if ctx.invoked_subcommand is not None:
