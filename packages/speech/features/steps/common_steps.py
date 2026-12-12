@@ -1,4 +1,4 @@
-"""Behave steps for Auritus content hash and TTS selection."""
+"""Behave steps for Babulus content hash and TTS selection."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def step_changes(context) -> None:
 @given('a claimable job with tts_backend "{backend}"')
 def step_job(context, backend: str) -> None:
     context.job = {
-        "text": "Hello from Auritus",
+        "text": "Hello from Babulus",
         "tts_backend": backend,
         "voice_id": "af_heart",
     }

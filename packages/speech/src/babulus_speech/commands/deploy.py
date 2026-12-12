@@ -1,4 +1,4 @@
-"""auritus deploy command."""
+"""babulus deploy command."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import typer
 
 from babulus_speech.config import global_config_path, load_config, save_config
 
-app = typer.Typer(help="Deploy the Auritus CDK stack and write outputs to config.")
+app = typer.Typer(help="Deploy the Babulus CDK stack and write outputs to config.")
 
 CDK_CLI_PACKAGE = "aws-cdk@2.1141.0"
 
@@ -27,7 +27,7 @@ def deploy(
         "never", "--require-approval", help="CDK require-approval setting"
     ),
 ) -> None:
-    """Run cdk deploy and merge stack outputs into ~/.auritus/config."""
+    """Run cdk deploy and merge stack outputs into ~/.babulus/config."""
     cdk_dir = _repo_root() / "packages" / "control-plane"
     if not cdk_dir.exists():
         typer.secho(
@@ -63,9 +63,6 @@ def deploy(
     cfg = load_config()
     mapping = {
         "ApiEndpoint": "api_endpoint",
-        "CognitoClientId": "cognito_client_id",
-        "UserPoolId": "user_pool_id",
-        "CognitoDomain": "cognito_domain",
         "BatchQueue": "batch_queue",
         "AudioBucket": "s3_bucket",
         "CloudFrontDomain": "cloudfront_domain",

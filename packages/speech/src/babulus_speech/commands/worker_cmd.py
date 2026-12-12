@@ -1,4 +1,4 @@
-"""auritus worker command (local GPU daemon)."""
+"""babulus worker command (local GPU daemon)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ def register(app: typer.Typer) -> None:
             False,
             "--once",
             help="Claim and process at most one job",
-            flag_value=True,
         ),
         video: bool = typer.Option(
             None,

@@ -1,0 +1,30 @@
+{
+  "id": "babulus-2740e6e0-4810-4c30-9545-af85f12d78f6",
+  "title": "Redirect aurit.us to babul.us",
+  "description": "Add a CloudFront Function to the existing aurit.us distribution (defined in Auritus-web infra/marketing-publication.yml) that answers every request with a 301 to https://babul.us/. DNS stays unchanged. Then disable the auritus-marketing pipeline.\n\nThe auritus-production account has no local SSO profile, so this cannot be done from here without setting one up.\n\nOpen questions for Ryan\n- Approve changing the aurit.us CloudFront distribution and disabling the auritus-marketing pipeline? How should access to the auritus-production account be provided?",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "babulus-844c0068-f7f7-47f4-99fc-4c6ab5e8decf",
+      "type": "blocked-by"
+    }
+  ],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:42.757573Z",
+  "updated_at": "2026-12-12T09:06:42.867603Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

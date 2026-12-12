@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "7b00eaf9-de71-4d57-9e80-1ecf360e7ac0",
+  "issue_id": "babulus-c97c17f9-7f20-42d9-8a38-22180d2c1e2f",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:43.127Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Archive AnthusAI/Auritus and AnthusAI/Auritus-web",
+    "description": "Archive both GitHub repositories, AnthusAI/Auritus and AnthusAI/Auritus-web. Archive only; never delete them.\n\nBlocked by 'Move Apricity off the Auritus release' and 'Redirect aurit.us to babul.us'.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

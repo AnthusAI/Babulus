@@ -77,7 +77,7 @@ Feature: A named voice that cannot be found fails the job
       | f5:default          |
 
   Scenario: The Batch worker fails a job whose named voice is not in its image
-    Given the Auritus API has a "fish" job for voice "serious"
+    Given the Babulus API has a "fish" job for voice "serious"
     And the Batch image has no reference voices
     And the cloning speech models are stubbed
     When the Batch worker starts for that job
@@ -85,7 +85,7 @@ Feature: A named voice that cannot be found fails the job
     And the Batch worker does not mark the job done
 
   Scenario: The Batch worker still completes a default-voice job
-    Given the Auritus API has a "fish" job for voice "narrator"
+    Given the Babulus API has a "fish" job for voice "narrator"
     And the Batch image has no reference voices
     And the cloning speech models are stubbed
     When the Batch worker starts for that job

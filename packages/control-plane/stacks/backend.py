@@ -1,4 +1,7 @@
-"""Auritus backend CDK stack: API, DynamoDB mutex, Cognito, Batch fallback, budgets."""
+"""Babulus backend CDK stack: API, DynamoDB mutex, Batch fallback, budgets.
+
+Operators sign in on the Studio (babul.us) user pool; this stack owns no user pool.
+"""
 
 from __future__ import annotations
 
@@ -10,8 +13,8 @@ from aws_cdk import aws_cloudwatch_actions as cloudwatch_actions
 from aws_cdk import (
     CfnOutput,
     Duration,
+    Fn,
     RemovalPolicy,
-    SecretValue,
     Stack,
 )
 from aws_cdk import (
@@ -34,9 +37,6 @@ from aws_cdk import (
 )
 from aws_cdk import (
     aws_cloudfront_origins as origins,
-)
-from aws_cdk import (
-    aws_cognito as cognito,
 )
 from aws_cdk import (
     aws_dynamodb as dynamodb,
@@ -66,7 +66,7 @@ from aws_cdk import (
     aws_s3 as s3,
 )
 from aws_cdk import (
-    aws_secretsmanager as secretsmanager,
+    aws_ssm as ssm,
 )
 from aws_cdk import (
     aws_sns as sns,
@@ -84,6 +84,9 @@ from constructs import Construct
 
 from stacks.operator_auth_layer import build_operator_auth_layer
 
+# Where the Studio's Amplify backend (the production branch) publishes the
+# user pool id and app client ids that issue operator tokens.
+DEFAULT_STUDIO_AUTH_SSM_PREFIX = "/babulus/studio/main/auth"
 LAMBDA_ROOT = Path(__file__).resolve().parents[1] / "lambdas"
 DEFAULT_CLAIM_TIMEOUT_SECONDS = 900
 DEFAULT_RACE_SECONDS = 900
@@ -168,7 +171,7 @@ def bounded_int_context(
 
 
 class BackendStack(Stack):
-    """Cloud backend for Auritus just-in-time TTS generation."""
+    """Cloud backend for Babulus just-in-time TTS generation."""
 
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -206,24 +209,6 @@ class BackendStack(Stack):
             self.node.try_get_context("retention_days") or DEFAULT_RETENTION_DAYS
         )
 
-        google_secret_arn = self.node.try_get_context("google_oauth_secret_arn")
-        if google_secret_arn:
-            google_secret = secretsmanager.Secret.from_secret_complete_arn(
-                self,
-                "GoogleOAuthSecret",
-                google_secret_arn,
-            )
-        else:
-            google_secret = secretsmanager.Secret(
-                self,
-                "GoogleOAuthSecret",
-                description="Google OAuth client id/secret for Cognito IdP (placeholder)",
-                secret_object_value={
-                    "client_id": SecretValue.unsafe_plain_text("REPLACE_ME"),
-                    "client_secret": SecretValue.unsafe_plain_text("REPLACE_ME"),
-                },
-            )
-
         jobs = dynamodb.Table(
             self,
             "BabulusJobs",
@@ -247,11 +232,26 @@ class BackendStack(Stack):
             ),
             projection_type=dynamodb.ProjectionType.ALL,
         )
+        # A site's narrations, newest first, for the Narration area of the
+        # web app. Without it listing one site's jobs would scan the table.
+        # Items without a site_id (video jobs) are simply not indexed.
+        jobs.add_global_secondary_index(
+            index_name="site_id-created_at-index",
+            partition_key=dynamodb.Attribute(
+                name="site_id",
+                type=dynamodb.AttributeType.STRING,
+            ),
+            sort_key=dynamodb.Attribute(
+                name="created_at",
+                type=dynamodb.AttributeType.STRING,
+            ),
+            projection_type=dynamodb.ProjectionType.ALL,
+        )
         # Correlates an AWS Batch "Job State Change" EventBridge event back
         # to its job record. claimed_by is written as f"batch:{jobId}" by
         # _claim_job (router) and independently by the Batch runner itself
         # (worker-image/src/runner.py), so it's unique per Batch job. This
-        # is used instead of reading AURITUS_CONTENT_HASH off the event's
+        # is used instead of reading BABULUS_CONTENT_HASH off the event's
         # container environment overrides, since AWS does not document
         # whether that field reflects per-submission containerOverrides or
         # only the job definition's original (unresolved) environment.
@@ -278,6 +278,16 @@ class BackendStack(Stack):
             index_name="site_key-index",
             partition_key=dynamodb.Attribute(
                 name="site_key",
+                type=dynamodb.AttributeType.STRING,
+            ),
+            projection_type=dynamodb.ProjectionType.ALL,
+        )
+        # The sites an Account (a Studio org) owns. Sites with no org_id,
+        # such as ones an operator made before org ownership, are not indexed.
+        sites.add_global_secondary_index(
+            index_name="org_id-index",
+            partition_key=dynamodb.Attribute(
+                name="org_id",
                 type=dynamodb.AttributeType.STRING,
             ),
             projection_type=dynamodb.ProjectionType.ALL,
@@ -309,7 +319,7 @@ class BackendStack(Stack):
         #
         # Deliberately NO time_to_live_attribute here, unlike every other
         # table in this stack: cost history must outlive the job records it
-        # is derived from. A future job-retention story (auritus-e45264, not
+        # is derived from. A future job-retention story (not
         # yet implemented) will expire BabulusJobs rows via TTL; if rollups
         # also had a TTL, that retention pass would silently destroy the
         # accounting this story exists to provide. Rollups are retained
@@ -411,159 +421,91 @@ class BackendStack(Stack):
             lifecycle_rules=lifecycle_rules,
         )
 
+        # Files are keyed by content hash and never change, so browsers and
+        # the CDN may keep them for a year.
+        immutable_cache = cloudfront.ResponseHeadersPolicy(
+            self,
+            "BabulusAudioImmutableCache",
+            custom_headers_behavior=cloudfront.ResponseCustomHeadersBehavior(
+                custom_headers=[
+                    cloudfront.ResponseCustomHeader(
+                        header="Cache-Control",
+                        value="public, max-age=31536000, immutable",
+                        override=True,
+                    )
+                ]
+            ),
+        )
         distribution = cloudfront.Distribution(
             self,
             "BabulusAudioCdn",
             default_behavior=cloudfront.BehaviorOptions(
-                origin=origins.S3BucketOrigin(audio_bucket),
+                # CloudFront's origin access control: the bucket stays private
+                # and only this distribution may read it. The helper adds a
+                # whole-bucket read grant to any bucket it can edit. Handing
+                # it a reference to the bucket that cannot be edited keeps
+                # that grant out, and the scoped grant below replaces it.
+                origin=origins.S3BucketOrigin.with_origin_access_control(
+                    s3.Bucket.from_bucket_attributes(
+                        self,
+                        "BabulusAudioCdnOriginRef",
+                        bucket_name=audio_bucket.bucket_name,
+                        bucket_regional_domain_name=audio_bucket.bucket_regional_domain_name,
+                    )
+                ),
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
                 cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
+                response_headers_policy=immutable_cache,
             ),
-            comment="Auritus audio CDN (signed URLs issued by API)",
+            comment="Babulus audio CDN (permanent links issued by API)",
         )
-
-        user_pool = cognito.UserPool(
-            self,
-            "BabulusUserPool",
-            self_sign_up_enabled=False,
-            sign_in_aliases=cognito.SignInAliases(email=True),
-            standard_attributes=cognito.StandardAttributes(
-                email=cognito.StandardAttribute(required=True, mutable=True)
-            ),
-            removal_policy=RemovalPolicy.DESTROY,
-        )
-
-        cognito_domain_prefix = (
-            self.node.try_get_context("cognito_domain_prefix")
-            or "babulus-control-plane-auth"
-        )
-        user_pool.add_domain(
-            "CognitoDomain",
-            cognito_domain=cognito.CognitoDomainOptions(
-                domain_prefix=cognito_domain_prefix,
-            ),
-        )
-
-        google_idp = cognito.UserPoolIdentityProviderGoogle(
-            self,
-            "GoogleIdP",
-            user_pool=user_pool,
-            client_id=google_secret.secret_value_from_json("client_id").unsafe_unwrap(),
-            client_secret_value=google_secret.secret_value_from_json("client_secret"),
-            scopes=["openid", "email", "profile"],
-            attribute_mapping=cognito.AttributeMapping(
-                email=cognito.ProviderAttribute.GOOGLE_EMAIL,
-                fullname=cognito.ProviderAttribute.GOOGLE_NAME,
-            ),
-        )
-
-        # AWS IAM Identity Center or corporate SAML 2.0 Identity Provider
-        saml_metadata_url = self.node.try_get_context("saml_metadata_url")
-        saml_idp = None
-        # Google only: leaving COGNITO out means no app client offers a
-        # username and password, so signing in is always a Google account.
-        supported_idps = [cognito.UserPoolClientIdentityProvider.GOOGLE]
-
-        if saml_metadata_url:
-            saml_idp = cognito.UserPoolIdentityProviderSaml(
-                self,
-                "IdentityCenterSamlIdP",
-                user_pool=user_pool,
-                name="IdentityCenter",
-                metadata=cognito.UserPoolIdentityProviderSamlMetadata.url(
-                    saml_metadata_url
-                ),
-                attribute_mapping=cognito.AttributeMapping(
-                    email=cognito.ProviderAttribute.other("email"),
-                    fullname=cognito.ProviderAttribute.other("name"),
-                ),
+        # The CDN may read only finished audio and video. The content store
+        # (voice reference clips, video inputs) must never be reachable here.
+        audio_bucket.add_to_resource_policy(
+            iam.PolicyStatement(
+                actions=["s3:GetObject"],
+                principals=[iam.ServicePrincipal("cloudfront.amazonaws.com")],
+                resources=[
+                    audio_bucket.arn_for_objects("audio/*"),
+                    audio_bucket.arn_for_objects("video/*"),
+                ],
+                conditions={
+                    "StringEquals": {
+                        "AWS:SourceArn": self.format_arn(
+                            service="cloudfront",
+                            region="",
+                            resource="distribution",
+                            resource_name=distribution.distribution_id,
+                        )
+                    }
+                },
             )
-            supported_idps.append(
-                cognito.UserPoolClientIdentityProvider.custom("IdentityCenter")
-            )
-
-        user_pool_client = cognito.UserPoolClient(
-            self,
-            "BabulusCliClient",
-            user_pool=user_pool,
-            generate_secret=False,
-            access_token_validity=Duration.hours(1),
-            id_token_validity=Duration.hours(1),
-            refresh_token_validity=Duration.days(30),
-            refresh_token_rotation_grace_period=Duration.seconds(30),
-            enable_token_revocation=True,
-            o_auth=cognito.OAuthSettings(
-                flows=cognito.OAuthFlows(authorization_code_grant=True),
-                scopes=[
-                    cognito.OAuthScope.OPENID,
-                    cognito.OAuthScope.EMAIL,
-                    cognito.OAuthScope.PROFILE,
-                ],
-                callback_urls=[
-                    "http://127.0.0.1/callback",
-                    "http://localhost/callback",
-                    "http://localhost:8080/callback",
-                    "http://127.0.0.1:8080/callback",
-                ],
-            ),
-            supported_identity_providers=supported_idps,
-            auth_flows=cognito.AuthFlow(
-                user_srp=True,
-            ),
         )
-        user_pool_client.node.add_dependency(google_idp)
-        if saml_idp:
-            user_pool_client.node.add_dependency(saml_idp)
 
-        web_console_client = cognito.UserPoolClient(
-            self,
-            "BabulusWebConsoleClient",
-            user_pool=user_pool,
-            generate_secret=False,
-            access_token_validity=Duration.hours(1),
-            id_token_validity=Duration.hours(1),
-            refresh_token_validity=Duration.days(30),
-            refresh_token_rotation_grace_period=Duration.seconds(30),
-            enable_token_revocation=True,
-            o_auth=cognito.OAuthSettings(
-                flows=cognito.OAuthFlows(authorization_code_grant=True),
-                scopes=[
-                    cognito.OAuthScope.OPENID,
-                    cognito.OAuthScope.EMAIL,
-                    cognito.OAuthScope.PROFILE,
-                ],
-                callback_urls=[
-                    "http://localhost:3000/callback",
-                    "http://localhost:3000",
-                    "http://localhost:3001/callback",
-                    "http://localhost:3001",
-                    "https://console.aurit.us/callback",
-                    "https://console.aurit.us",
-                    "https://aurit.us/console/callback",
-                ],
-                logout_urls=[
-                    "http://localhost:3000/login",
-                    "http://localhost:3001/login",
-                    "https://console.aurit.us/login",
-                    "https://aurit.us/console/login",
-                ],
-            ),
-            supported_identity_providers=supported_idps,
-            auth_flows=cognito.AuthFlow(
-                user_srp=True,
-            ),
+        # One sign-in: operators sign in on the Studio's (babul.us) user pool.
+        # The Studio's Amplify backend publishes the pool id and the app client
+        # ids it issues tokens to as SSM parameters; CloudFormation reads them
+        # when this stack deploys, so no id is copied by hand or stored here.
+        studio_auth_prefix = str(
+            self.node.try_get_context("studio_auth_ssm_prefix")
+            or DEFAULT_STUDIO_AUTH_SSM_PREFIX
+        ).rstrip("/")
+        studio_user_pool_id = ssm.StringParameter.value_for_string_parameter(
+            self, f"{studio_auth_prefix}/user-pool-id"
         )
-        web_console_client.node.add_dependency(google_idp)
-        if saml_idp:
-            web_console_client.node.add_dependency(saml_idp)
+        studio_client_ids = ssm.StringParameter.value_for_string_parameter(
+            self, f"{studio_auth_prefix}/client-ids"
+        )
+        studio_issuer = (
+            f"https://cognito-idp.{self.region}.amazonaws.com/{studio_user_pool_id}"
+        )
+        studio_user_pool_arn = self.format_arn(
+            service="cognito-idp",
+            resource="userpool",
+            resource_name=studio_user_pool_id,
+        )
 
         operator_auth_layer = build_operator_auth_layer(self)
-        operator_client_ids = ",".join(
-            [
-                user_pool_client.user_pool_client_id,
-                web_console_client.user_pool_client_id,
-            ]
-        )
 
         router_fn = lambda_.Function(
             self,
@@ -583,8 +525,8 @@ class BackendStack(Stack):
                 "DAILY_SITE_QUOTA": str(
                     self.node.try_get_context("daily_site_quota") or 100
                 ),
-                "USER_POOL_ID": user_pool.user_pool_id,
-                "ALLOWED_CLIENT_IDS": operator_client_ids,
+                "USER_POOL_ID": studio_user_pool_id,
+                "ALLOWED_CLIENT_IDS": studio_client_ids,
                 "SES_FROM_ADDRESS": str(
                     self.node.try_get_context("alert_from_address")
                     or "babulus@example.com"
@@ -605,9 +547,13 @@ class BackendStack(Stack):
         cost_rollups.grant_read_write_data(router_fn)
         backend_timing.grant_read_data(router_fn)
         audio_bucket.grant_read_write(router_fn)
-        user_pool.grant(
-            router_fn,
-            "cognito-idp:AdminGetUser",
+        # The session alert checks that an address belongs to a person who has
+        # signed in to the Studio pool. Read-only, on that one pool.
+        router_fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["cognito-idp:ListUsers"],
+                resources=[studio_user_pool_arn],
+            )
         )
         router_fn.add_to_role_policy(
             iam.PolicyStatement(
@@ -622,20 +568,6 @@ class BackendStack(Stack):
             )
         )
 
-        authorizer_fn = lambda_.Function(
-            self,
-            "AuthorizerFn",
-            runtime=lambda_.Runtime.PYTHON_3_11,
-            handler="handler.handler",
-            code=lambda_.Code.from_asset(str(LAMBDA_ROOT / "authorizer")),
-            layers=[operator_auth_layer],
-            timeout=Duration.seconds(10),
-            environment={
-                "USER_POOL_ID": user_pool.user_pool_id,
-                "ALLOWED_CLIENT_IDS": operator_client_ids,
-            },
-        )
-
         http_api = apigwv2.HttpApi(
             self,
             "BabulusApi",
@@ -644,7 +576,7 @@ class BackendStack(Stack):
                 allow_headers=[
                     "Authorization",
                     "Content-Type",
-                    "X-Auritus-Site-Key",
+                    "X-Babulus-Site-Key",
                     "Origin",
                 ],
                 allow_methods=[
@@ -665,12 +597,17 @@ class BackendStack(Stack):
             router_fn,
         )
 
-        lambda_authorizer = apigwv2_auth.HttpLambdaAuthorizer(
-            "OperatorAuthorizer",
-            authorizer_fn,
-            authorizer_name="BabulusOperatorAuthorizer",
+        # API Gateway's own JWT authorizer turns away requests that carry no
+        # valid Studio-pool token (right issuer, unexpired, issued to one of
+        # the Studio's app clients) before any Lambda runs. It does not know
+        # about groups or token types, so the router still checks that the
+        # token is an access token for a member of the operators group.
+        jwt_authorizer = apigwv2_auth.HttpJwtAuthorizer(
+            "StudioJwtAuthorizer",
+            studio_issuer,
+            jwt_audience=Fn.split(",", studio_client_ids),
+            authorizer_name="BabulusStudioJwtAuthorizer",
             identity_source=["$request.header.Authorization"],
-            response_types=[apigwv2_auth.HttpLambdaResponseType.SIMPLE],
         )
 
         for method, path in [
@@ -709,20 +646,23 @@ class BackendStack(Stack):
                 path=path,
                 methods=[method],
                 integration=router_integration,
-                authorizer=lambda_authorizer,
+                authorizer=jwt_authorizer,
             )
 
         for method, path in [
             (apigwv2.HttpMethod.POST, "/sites"),
             (apigwv2.HttpMethod.GET, "/sites"),
+            (apigwv2.HttpMethod.GET, "/sites/{id}"),
             (apigwv2.HttpMethod.PATCH, "/sites/{id}"),
             (apigwv2.HttpMethod.DELETE, "/sites/{id}"),
+            (apigwv2.HttpMethod.GET, "/sites/{id}/narrations"),
+            (apigwv2.HttpMethod.POST, "/sites/{id}/narrations/{hash}/regenerate"),
         ]:
             http_api.add_routes(
                 path=path,
                 methods=[method],
                 integration=router_integration,
-                authorizer=lambda_authorizer,
+                authorizer=jwt_authorizer,
             )
 
         worker_repo = ecr.Repository(
@@ -730,6 +670,15 @@ class BackendStack(Stack):
             "WorkerImageRepo",
             repository_name="babulus-worker",
             removal_policy=RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
+            # Each worker image is several GB and costs storage every day it
+            # stays. The Batch job definition pulls :latest, which is always
+            # the newest push, so only the newest few are kept.
+            lifecycle_rules=[
+                ecr.LifecycleRule(
+                    description="Keep the 5 newest worker images",
+                    max_image_count=5,
+                )
+            ],
         )
         worker_image_tag = self.node.try_get_context("worker_image_tag") or "latest"
         worker_image_uri = f"{worker_repo.repository_uri}:{worker_image_tag}"
@@ -920,15 +869,15 @@ class BackendStack(Stack):
                 job_role_arn=job_role.role_arn,
                 environment=[
                     batch.CfnJobDefinition.EnvironmentProperty(
-                        name="AURITUS_API_ENDPOINT",
+                        name="BABULUS_API_ENDPOINT",
                         value=http_api.api_endpoint or "",
                     ),
                     batch.CfnJobDefinition.EnvironmentProperty(
-                        name="AURITUS_JOBS_TABLE",
+                        name="BABULUS_JOBS_TABLE",
                         value=jobs.table_name,
                     ),
                     batch.CfnJobDefinition.EnvironmentProperty(
-                        name="AURITUS_TTS_BACKEND",
+                        name="BABULUS_TTS_BACKEND",
                         value="kokoro",
                     ),
                 ],
@@ -1147,10 +1096,10 @@ class BackendStack(Stack):
             job_queue_arn=job_queue_arn,
             container_overrides=sfn_tasks.BatchContainerOverrides(
                 environment={
-                    "AURITUS_CONTENT_HASH": sfn.JsonPath.string_at("$.content_hash"),
-                    "AURITUS_JOB_TOKEN": sfn.JsonPath.string_at("$.job_token"),
-                    "AURITUS_TTS_BACKEND": sfn.JsonPath.string_at("$.tts_backend"),
-                    "AURITUS_CLAIM_TOKEN": sfn.JsonPath.string_at("$.gate.claim_token"),
+                    "BABULUS_CONTENT_HASH": sfn.JsonPath.string_at("$.content_hash"),
+                    "BABULUS_JOB_TOKEN": sfn.JsonPath.string_at("$.job_token"),
+                    "BABULUS_TTS_BACKEND": sfn.JsonPath.string_at("$.tts_backend"),
+                    "BABULUS_CLAIM_TOKEN": sfn.JsonPath.string_at("$.gate.claim_token"),
                 }
             ),
             result_path="$.batch",
@@ -1473,11 +1422,6 @@ class BackendStack(Stack):
             )
 
         CfnOutput(self, "ApiUrl", value=http_api.api_endpoint or "")
-        CfnOutput(self, "UserPoolId", value=user_pool.user_pool_id)
-        CfnOutput(self, "UserPoolClientId", value=user_pool_client.user_pool_client_id)
-        CfnOutput(
-            self, "WebConsoleClientId", value=web_console_client.user_pool_client_id
-        )
         CfnOutput(self, "JobsTableName", value=jobs.table_name)
         CfnOutput(self, "SitesTableName", value=sites.table_name)
         CfnOutput(self, "AudioBucketName", value=audio_bucket.bucket_name)
@@ -1491,7 +1435,6 @@ class BackendStack(Stack):
         )
         CfnOutput(self, "ClaimTimeoutSeconds", value=str(claim_timeout_seconds))
         CfnOutput(self, "WorkerEcrRepositoryUri", value=worker_repo.repository_uri)
-        CfnOutput(self, "GoogleOAuthSecretArn", value=google_secret.secret_arn)
 
     def _batch_instance_profile(self) -> iam.CfnInstanceProfile:
         """Create an EC2 instance profile for AWS Batch GPU workers.

@@ -25,9 +25,9 @@ from typer.testing import CliRunner
 
 from babulus_speech import api, cli_session
 from babulus_speech.api import (
-    AuritusApiError,
-    AuritusClient,
-    AuritusSessionExpiredError,
+    BabulusApiError,
+    BabulusClient,
+    BabulusSessionExpiredError,
     StoredSessionAuth,
 )
 from babulus_speech.cli import app as cli_app
@@ -363,7 +363,7 @@ def step_token(context) -> None:
     context.calls_before = getattr(context, "calls_before", len(context.provider.calls))
     try:
         context.token = StoredSessionAuth(_session(context)).access_token()
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         context.error = exc
 
 
@@ -377,7 +377,7 @@ def step_token_other(context, endpoint: str) -> None:
     context.calls_before = len(context.provider.calls)
     try:
         context.token = StoredSessionAuth(_session(context), endpoint).access_token()
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         context.error = exc
 
 
@@ -399,15 +399,15 @@ def step_fresh(context) -> None:
 
 @then('the command is told the session expired and to run "{command}"')
 def step_expired(context, command: str) -> None:
-    assert isinstance(context.error, AuritusSessionExpiredError), context.error
+    assert isinstance(context.error, BabulusSessionExpiredError), context.error
     assert command in str(context.error)
 
 
 @then("no token is handed out")
 def step_no_token(context) -> None:
     assert context.token is None
-    assert isinstance(context.error, AuritusApiError)
-    assert not isinstance(context.error, AuritusSessionExpiredError)
+    assert isinstance(context.error, BabulusApiError)
+    assert not isinstance(context.error, BabulusSessionExpiredError)
 
 
 @then("the provider was not asked for anything new")
@@ -505,9 +505,9 @@ def step_cloud(context, token: str) -> None:
         patch.object(api, "load_config", return_value={"api_endpoint": API}),
         patch.object(api, "load_login", side_effect=_no_session),
         patch.object(api, "stored_session_auth", side_effect=_no_session),
-        patch.object(api.AuritusClient, "_send", send),
+        patch.object(api.BabulusClient, "_send", send),
     ):
-        AuritusClient(base_url=API, token=token)._request("GET", "/jobs")
+        BabulusClient(base_url=API, token=token)._request("GET", "/jobs")
 
 
 @then('the request carries the bearer "{token}"')
@@ -527,12 +527,12 @@ def step_403(context) -> None:
 
     with (
         patch.object(api, "load_config", return_value={"api_endpoint": API}),
-        patch.object(api.AuritusClient, "_send", send),
+        patch.object(api.BabulusClient, "_send", send),
     ):
-        client = AuritusClient(base_url=API, auth=StoredSessionAuth(_session(context)))
+        client = BabulusClient(base_url=API, auth=StoredSessionAuth(_session(context)))
         try:
             client._request("GET", "/jobs")
-        except AuritusApiError as exc:
+        except BabulusApiError as exc:
             context.error = exc
 
 

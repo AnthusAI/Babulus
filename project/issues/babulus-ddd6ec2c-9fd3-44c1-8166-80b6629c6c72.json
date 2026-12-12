@@ -1,0 +1,25 @@
+{
+  "id": "babulus-ddd6ec2c-9fd3-44c1-8166-80b6629c6c72",
+  "title": "Turn on Babulus releases (PyPI, worker image in ECR, construct tarball)",
+  "description": "Re-enable release.yml so a release does three things: publish babulus-speech to PyPI, push the worker image to the ECR repository babulus-worker (empty today), and attach the construct tarball.\n\nNeeds a PyPI trusted publisher for babulus-speech, and a narrowed OIDC role in babulus-production that can only push images to babulus-worker.\n\nOpen questions for Ryan\n- Approve creating the PyPI trusted publisher and the narrowed OIDC image-push role in babulus-production?",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:41.795309Z",
+  "updated_at": "2026-12-12T09:06:41.795347Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

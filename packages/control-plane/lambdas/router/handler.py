@@ -1,4 +1,4 @@
-"""HTTP API router Lambda for Auritus job and site-key routes."""
+"""HTTP API router Lambda for Babulus job and site-key routes."""
 
 from __future__ import annotations
 
@@ -16,16 +16,20 @@ from decimal import Decimal
 from typing import Any
 
 import boto3
-from auritus_content_hash import content_hash as compute_content_hash
-from auritus_content_hash import (
+from babulus_content_hash import content_hash as compute_content_hash
+from babulus_content_hash import (
     VIDEO_OUTPUT_OPTIONS,
     normalize_text,
     resolve_voice_id,
 )
-from auritus_content_hash import video_content_hash as compute_video_hash
-from auritus_operator_auth import (
+from babulus_content_hash import video_content_hash as compute_video_hash
+from babulus_operator_auth import (
+    OPERATORS_GROUP,
     OperatorTokenError,
     bearer_token,
+    token_account_ids,
+    token_groups,
+    verify_access_token,
     verify_operator_token,
 )
 from botocore.exceptions import BotoCoreError, ClientError
@@ -42,7 +46,7 @@ _sfn = boto3.client("stepfunctions")
 JOBS_TABLE = os.environ["JOBS_TABLE"]
 SITES_TABLE = os.environ["SITES_TABLE"]
 AUDIO_BUCKET = os.environ["AUDIO_BUCKET"]
-CLOUDFRONT_DOMAIN = os.environ.get("CLOUDFRONT_DOMAIN", "")
+CLOUDFRONT_DOMAIN = os.environ["CLOUDFRONT_DOMAIN"]
 FALLBACK_STATE_MACHINE_ARN = os.environ.get("FALLBACK_STATE_MACHINE_ARN", "")
 FALLBACK_SECONDS = int(os.environ.get("FALLBACK_SECONDS", "900"))
 DAILY_SITE_QUOTA = int(os.environ.get("DAILY_SITE_QUOTA", "100"))
@@ -83,7 +87,7 @@ DEFAULT_COST_RANGE_DAYS = 31
 # Job kinds. A job with no ``kind`` is a speech job.
 JOB_KINDS = ("speech", "video")
 # Execution-only render options: accepted, but not part of a video job's
-# identity (see ``auritus_content_hash.VIDEO_OUTPUT_OPTIONS``).
+# identity (see ``babulus_content_hash.VIDEO_OUTPUT_OPTIONS``).
 VIDEO_EXECUTION_OPTIONS = ("workers", "framePattern")
 # A video job's script and timeline travel inside its record; larger inputs
 # are refused rather than truncated.
@@ -222,7 +226,20 @@ def handler(event: dict[str, Any], _context: Any) -> dict[str, Any]:
         if method == "POST" and path == "/sites":
             return _create_site(body, headers)
         if method == "GET" and path == "/sites":
-            return _list_sites(headers)
+            return _list_sites(headers, event.get("queryStringParameters") or {})
+        if path.startswith("/sites/") and "/narrations" in path:
+            site_id = path_params.get("id") or path.split("/")[2]
+            if method == "GET" and path.endswith("/narrations"):
+                return _list_site_narrations(
+                    site_id, headers, event.get("queryStringParameters") or {}
+                )
+            if method == "POST" and path.endswith("/regenerate"):
+                content_hash = path_params.get("hash") or path.split("/")[4]
+                return _regenerate_site_narration(site_id, content_hash, headers)
+            return _response(404, {"error": "not_found"})
+        if method == "GET" and path.startswith("/sites/"):
+            site_id = path_params.get("id") or path.removeprefix("/sites/")
+            return _get_site(site_id, headers)
         if method == "PATCH" and path.startswith("/sites/"):
             site_id = path_params.get("id") or path.removeprefix("/sites/")
             return _update_site(site_id, body, headers)
@@ -306,10 +323,13 @@ def _json_default(value: Any) -> Any:
 
 
 def _require_operator(headers: dict[str, str]) -> None:
-    """Require a verified Cognito operator access token on the request.
+    """Require a verified Studio-pool operator access token on the request.
 
-    Verified here as well as in the API authorizer because the job-mutation
-    routes carry no authorizer (Batch workers present a job token instead).
+    The API's JWT authorizer only checks the signature, issuer, expiry and
+    audience; it knows nothing about groups or token types. This check adds
+    them: an access token for a member of the operators group. It also covers
+    the job-mutation routes, which carry no authorizer because Batch workers
+    present a job token instead.
 
     :param headers: Lower-cased request headers.
     :raises PermissionError: If the bearer token is not a valid operator
@@ -324,10 +344,10 @@ def _require_operator(headers: dict[str, str]) -> None:
 def _check_job_token(headers: dict[str, str], content_hash: str) -> bool:
     """Return whether the request has the token belonging to a job.
 
-    Checks both the ``X-Auritus-Job-Token`` header and the ``Authorization:
+    Checks both the ``X-Babulus-Job-Token`` header and the ``Authorization:
     Bearer <token>`` header for the job token.
     """
-    token = headers.get("x-auritus-job-token", "") or bearer_token(headers)
+    token = headers.get("x-babulus-job-token", "") or bearer_token(headers)
     if not token:
         return False
     item = _jobs.get_item(Key={"content_hash": content_hash}).get("Item")
@@ -348,7 +368,7 @@ def _job_token_matches(item: dict[str, Any] | None, token: str) -> bool:
 
 
 def _site_from_headers(headers: dict[str, str]) -> dict[str, Any]:
-    site_key = headers.get("x-auritus-site-key", "").strip()
+    site_key = headers.get("x-babulus-site-key", "").strip()
     if not site_key:
         raise PermissionError("site_key_required")
     result = _sites.query(
@@ -363,7 +383,35 @@ def _site_from_headers(headers: dict[str, str]) -> dict[str, Any]:
     site = items[0]
     if site.get("disabled"):
         raise PermissionError("site_disabled")
+    _require_allowed_origin(site, headers)
     return site
+
+
+def _normalize_origin(origin: str) -> str:
+    """Return an origin in the form used to compare it (lower case, no slash)."""
+    return origin.strip().lower().rstrip("/")
+
+
+def _require_allowed_origin(site: dict[str, Any], headers: dict[str, str]) -> None:
+    """Reject a browser request from an origin the site has not registered.
+
+    Browsers always send ``Origin`` on cross-origin calls and page scripts
+    cannot change it. Server-to-server callers (the CLI, workers, scripts)
+    send none; they are not browsers, hold the site key, and are let through.
+    A request that does carry an origin must match one of the site's
+    ``allowed_origins`` exactly, so a site with none registered accepts no
+    browser origin.
+
+    :param site: The site record.
+    :param headers: Lower-cased request headers.
+    :raises PermissionError: ``origin_not_allowed`` for an unregistered origin.
+    """
+    origin = _normalize_origin(headers.get("origin", ""))
+    if not origin:
+        return
+    allowed = {_normalize_origin(o) for o in site.get("allowed_origins") or []}
+    if origin not in allowed:
+        raise PermissionError("origin_not_allowed")
 
 
 def _reserve_quota(site: dict[str, Any]) -> None:
@@ -509,7 +557,7 @@ def _compute_avoided_cost(
 ) -> tuple[Decimal, str]:
     """Compute a local job's counterfactual "avoided cost".
 
-    Auritus exists so a publisher can run synthesis on their own GPU and
+    Babulus exists so a publisher can run synthesis on their own GPU and
     pay AWS nothing for it. This estimates what that same synthesis would
     have cost had the Batch fallback won the race instead of the local
     worker.
@@ -1075,13 +1123,15 @@ def _get_job_input(content_hash: str, headers: dict[str, str]) -> dict[str, Any]
 
 
 def _audio_url(audio_key: str | None) -> str | None:
+    """Return the permanent CloudFront link for a stored audio or video file.
+
+    Keys are ``audio/<content hash>.wav`` and ``video/<content hash>.mp4``.
+    The content hash never maps to different bytes, so the link never expires
+    and the CDN may cache it for good.
+    """
     if not audio_key:
         return None
-    return _s3.generate_presigned_url(
-        "get_object",
-        Params={"Bucket": AUDIO_BUCKET, "Key": audio_key},
-        ExpiresIn=3600,
-    )
+    return f"https://{CLOUDFRONT_DOMAIN}/{audio_key}"
 
 
 def _get_job(content_hash: str, headers: dict[str, str]) -> dict[str, Any]:
@@ -1636,7 +1686,7 @@ def _redeem_token(
     content_hash: str, body: dict[str, Any], headers: dict[str, str]
 ) -> dict[str, Any]:
     """Validate a job token and return job details plus a bearer token."""
-    token = body.get("job_token") or headers.get("x-auritus-job-token", "")
+    token = body.get("job_token") or headers.get("x-babulus-job-token", "")
     if not token:
         raise ValueError("job_token required")
     item = _jobs.get_item(Key={"content_hash": content_hash}).get("Item")
@@ -1708,47 +1758,255 @@ def _presign_upload(
     )
 
 
+SITE_DEFAULT_VOICE = "af_heart"
+MAX_ALLOWED_ORIGINS = 50
+ORIGIN_PATTERN = re.compile(r"^https?://[a-z0-9.-]+(:[0-9]{1,5})?$")
+# What a site's members may change themselves. The cloud switch is not here:
+# it costs money and needs an Account, so only operators turn it on.
+SITE_MEMBER_FIELDS = ("label", "allowed_origins", "voice_id")
+SITE_OPERATOR_FIELDS = ("cloud_enabled", "account_id")
+
+
+def _caller(headers: dict[str, str]) -> dict[str, Any]:
+    """Identify the signed-in person behind a request to a site route.
+
+    Site routes are open to the members of the Account that owns a site, not
+    only to operators. The token is verified exactly as for operator routes
+    (signature, issuer, expiry, access token, Studio app client); what differs
+    is what its groups grant. A person's Account groups are the Studio's own
+    record of membership, the same groups its data layer authorizes by.
+
+    :param headers: Lower-cased request headers.
+    :returns: ``{"operator": bool, "accounts": [Account UUIDs]}``.
+    :raises PermissionError: ``auth_required`` when the token is not valid.
+    """
+    try:
+        claims = verify_access_token(bearer_token(headers))
+    except OperatorTokenError as exc:
+        raise PermissionError("auth_required") from exc
+    return {
+        "operator": OPERATORS_GROUP in token_groups(claims),
+        "accounts": token_account_ids(claims),
+    }
+
+
+def _may_use_site(caller: dict[str, Any], site: dict[str, Any]) -> bool:
+    """Return whether a caller may see and manage a site.
+
+    :param caller: The result of :func:`_caller`.
+    :param site: The site record.
+    :returns: True for operators, and for members of the site's Account.
+    """
+    org_id = site.get("org_id")
+    return caller["operator"] or bool(org_id and org_id in caller["accounts"])
+
+
+def _site_for_caller(site_id: str, headers: dict[str, str]) -> tuple[dict, dict]:
+    """Load a site and check the caller may use it.
+
+    :param site_id: The site to load.
+    :param headers: Lower-cased request headers.
+    :returns: ``(caller, site record)``.
+    :raises PermissionError: ``auth_required`` or ``site_access_denied``.
+    :raises LookupError: ``site_not_found`` when no such site exists.
+    """
+    caller = _caller(headers)
+    site = _sites.get_item(Key={"site_id": site_id}).get("Item")
+    if not site:
+        # An operator may learn a site does not exist; anyone else is told no
+        # without learning which ids are real.
+        if caller["operator"]:
+            raise LookupError("site_not_found")
+        raise PermissionError("site_access_denied")
+    if not _may_use_site(caller, site):
+        raise PermissionError("site_access_denied")
+    return caller, site
+
+
+def _valid_origins(value: Any) -> list[str]:
+    """Validate and normalize a site's allowed origins.
+
+    :param value: The ``allowed_origins`` a caller supplied.
+    :returns: Unique lower-case origins, each ``scheme://host[:port]``.
+    :raises ValueError: ``invalid_allowed_origins`` for anything else.
+    """
+    if not isinstance(value, list) or len(value) > MAX_ALLOWED_ORIGINS:
+        raise ValueError("invalid_allowed_origins")
+    origins: list[str] = []
+    for entry in value:
+        origin = _normalize_origin(entry) if isinstance(entry, str) else ""
+        if not ORIGIN_PATTERN.match(origin):
+            raise ValueError("invalid_allowed_origins")
+        if origin not in origins:
+            origins.append(origin)
+    return origins
+
+
+def _valid_voice(value: Any) -> str:
+    """Validate a voice id chosen for a site.
+
+    :param value: The ``voice_id`` a caller supplied.
+    :returns: The voice id.
+    :raises ValueError: ``invalid_voice_id`` when it is not a well-formed id.
+    """
+    if not isinstance(value, str) or not VOICE_ID.match(value):
+        raise ValueError("invalid_voice_id")
+    return value
+
+
+def _site_summary(row: dict[str, Any]) -> dict[str, Any]:
+    """Return the fields of a site that are safe to list (never the key).
+
+    :param row: The site record.
+    :returns: The listing row.
+    """
+    return {
+        "site_id": row["site_id"],
+        "label": row.get("label"),
+        "disabled": bool(row.get("disabled")),
+        "created_at": row.get("created_at"),
+        "cloud_enabled": row.get("cloud_enabled") is True,
+        "account_id": row.get("account_id"),
+        "org_id": row.get("org_id"),
+        "voice_id": row.get("voice_id") or SITE_DEFAULT_VOICE,
+    }
+
+
 def _create_site(body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
-    _require_operator(headers)
+    """Create a site owned by an Account.
+
+    A member creates a site for an Account they belong to. An operator may
+    also create one for any Account, or none (a site no member can see).
+
+    :param body: ``{"label", "org_id", "allowed_origins", "voice_id"}``.
+    :param headers: Request headers for auth.
+    :returns: 201 with the new site and its key.
+    :raises ValueError: ``org_id_required``, ``invalid_org_id``,
+        ``invalid_allowed_origins`` or ``invalid_voice_id``.
+    :raises PermissionError: ``not_a_member_of_org`` for another Account.
+    """
+    caller = _caller(headers)
+    org_id = None
+    if body.get("org_id") is not None:
+        org_id = _valid_account_uuid(body.get("org_id"))
+        if org_id is None:
+            raise ValueError("invalid_org_id")
+    if not caller["operator"]:
+        if org_id is None:
+            raise ValueError("org_id_required")
+        if org_id not in caller["accounts"]:
+            raise PermissionError("not_a_member_of_org")
     label = (body.get("label") or "site").strip()
-    allowed_origins = body.get("allowed_origins") or []
+    allowed_origins = _valid_origins(body.get("allowed_origins") or [])
+    voice_id = (
+        _valid_voice(body["voice_id"])
+        if body.get("voice_id") is not None
+        else SITE_DEFAULT_VOICE
+    )
     site_id = str(uuid.uuid4())
     site_key = secrets.token_urlsafe(24)
     now = _utc_now_iso()
-    _sites.put_item(
-        Item={
+    item = {
+        "site_id": site_id,
+        "site_key": site_key,
+        "label": label,
+        "allowed_origins": allowed_origins,
+        "voice_id": voice_id,
+        "disabled": False,
+        "created_at": now,
+        "updated_at": now,
+        "daily_usage": 0,
+        "usage_day": "",
+    }
+    if org_id:
+        item["org_id"] = org_id
+    _sites.put_item(Item=item)
+    return _response(
+        201,
+        {
             "site_id": site_id,
             "site_key": site_key,
             "label": label,
+            "org_id": org_id,
+            "voice_id": voice_id,
             "allowed_origins": allowed_origins,
-            "disabled": False,
             "created_at": now,
-            "updated_at": now,
-            "daily_usage": 0,
-            "usage_day": "",
-        }
+        },
     )
-    return _response(201, {"site_id": site_id, "site_key": site_key, "label": label})
 
 
-def _list_sites(headers: dict[str, str]) -> dict[str, Any]:
-    _require_operator(headers)
-    scan = _sites.scan(Limit=100)
-    items = scan.get("Items") or []
+def _list_sites(
+    headers: dict[str, str], query_params: dict[str, str]
+) -> dict[str, Any]:
+    """List the sites a caller may see.
+
+    Operators see every site (or one Account's, with ``?org_id=``). Members
+    see the sites of the Accounts they belong to; ``?org_id=`` narrows that to
+    one Account and is refused for an Account they are not in.
+
+    :param headers: Request headers for auth.
+    :param query_params: Optional ``org_id``.
+    :returns: 200 with ``{"sites": [...]}``.
+    :raises PermissionError: ``not_a_member_of_org`` for another Account.
+    """
+    caller = _caller(headers)
+    requested = query_params.get("org_id")
+    if requested is not None:
+        org_id = _valid_account_uuid(requested)
+        if org_id is None:
+            raise ValueError("invalid_org_id")
+        if not caller["operator"] and org_id not in caller["accounts"]:
+            raise PermissionError("not_a_member_of_org")
+        orgs = [org_id]
+    elif caller["operator"]:
+        orgs = None
+    else:
+        orgs = caller["accounts"]
+
+    if orgs is None:
+        items = _sites.scan(Limit=100).get("Items") or []
+    else:
+        items = []
+        for org_id in orgs:
+            items.extend(_query_sites_by_org(org_id))
+    items.sort(key=lambda row: str(row.get("created_at", "")), reverse=True)
+    return _response(200, {"sites": [_site_summary(row) for row in items]})
+
+
+def _query_sites_by_org(org_id: str) -> list[dict[str, Any]]:
+    """Return every site owned by one Account, from ``org_id-index``.
+
+    :param org_id: The Account UUID.
+    :returns: The site records.
+    """
+    items: list[dict[str, Any]] = []
+    kwargs: dict[str, Any] = {
+        "IndexName": "org_id-index",
+        "KeyConditionExpression": "org_id = :org",
+        "ExpressionAttributeValues": {":org": org_id},
+    }
+    while True:
+        page = _sites.query(**kwargs)
+        items.extend(page.get("Items") or [])
+        if not page.get("LastEvaluatedKey"):
+            return items
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+
+
+def _get_site(site_id: str, headers: dict[str, str]) -> dict[str, Any]:
+    """Return one site with its key and settings.
+
+    :param site_id: The site to read.
+    :param headers: Request headers for auth.
+    :returns: 200 with the site, including ``site_key`` and ``allowed_origins``.
+    """
+    _, site = _site_for_caller(site_id, headers)
     return _response(
         200,
         {
-            "sites": [
-                {
-                    "site_id": row["site_id"],
-                    "label": row.get("label"),
-                    "disabled": bool(row.get("disabled")),
-                    "created_at": row.get("created_at"),
-                    "cloud_enabled": row.get("cloud_enabled") is True,
-                    "account_id": row.get("account_id"),
-                }
-                for row in items
-            ]
+            **_site_summary(site),
+            "site_key": site["site_key"],
+            "allowed_origins": list(site.get("allowed_origins") or []),
         },
     )
 
@@ -1771,40 +2029,77 @@ def _valid_account_uuid(value: Any) -> str | None:
 def _update_site(
     site_id: str, body: dict[str, Any], headers: dict[str, str]
 ) -> dict[str, Any]:
-    """Turn the cloud fallback on or off for one site.
+    """Change a site's settings.
 
-    Cloud compute is charged to a Prospectus Account, so turning it on needs a
-    valid Account UUID. Turning it off may omit the Account, which is then
-    left as it was.
+    Members of the owning Account change the label, allowed origins and
+    voice. Turning the cloud fallback on or off is left to operators, because
+    it spends money: cloud compute is charged to a Prospectus Account, so
+    turning it on needs a valid Account UUID. Turning it off may omit the
+    Account, which is then left as it was.
 
     :param site_id: The site to change.
-    :param body: ``{"cloud_enabled": bool, "account_id": "<uuid>"}``.
-    :param headers: Request headers for auth (operator-only).
-    :returns: 200 with the site's cloud fields.
-    :raises ValueError: ``invalid_cloud_enabled`` or ``invalid_account_id``.
+    :param body: Any of ``label``, ``allowed_origins``, ``voice_id`` and, for
+        operators, ``{"cloud_enabled": bool, "account_id": "<uuid>"}``.
+    :param headers: Request headers for auth.
+    :returns: 200 with the site's settings.
+    :raises ValueError: ``invalid_cloud_enabled``, ``invalid_account_id``,
+        ``invalid_allowed_origins``, ``invalid_voice_id`` or ``invalid_label``.
+    :raises PermissionError: ``operator_auth_required`` when a member asks
+        for the cloud switch.
     :raises LookupError: If no site exists for the given id.
     """
-    _require_operator(headers)
-    cloud_enabled = body.get("cloud_enabled")
-    if not isinstance(cloud_enabled, bool):
-        raise ValueError("invalid_cloud_enabled")
-    account_id = None
-    if cloud_enabled or body.get("account_id") is not None:
-        account_id = _valid_account_uuid(body.get("account_id"))
-        if account_id is None:
-            raise ValueError("invalid_account_id")
-    if not _sites.get_item(Key={"site_id": site_id}).get("Item"):
+    caller = _caller(headers)
+    touches_cloud = any(field in body for field in SITE_OPERATOR_FIELDS)
+    if touches_cloud and not caller["operator"]:
+        raise PermissionError("operator_auth_required")
+    site = _sites.get_item(Key={"site_id": site_id}).get("Item")
+    # A missing site is only reported to operators (after the body checks
+    # below, as it always was); anyone else is simply refused.
+    if site is None:
+        if not caller["operator"]:
+            raise PermissionError("site_access_denied")
+    elif not _may_use_site(caller, site):
+        raise PermissionError("site_access_denied")
+
+    names = {"#updated": "updated_at"}
+    values: dict[str, Any] = {":updated": _utc_now_iso()}
+    sets = ["#updated = :updated"]
+
+    def put(field: str, value: Any) -> None:
+        names[f"#{field}"] = field
+        values[f":{field}"] = value
+        sets.append(f"#{field} = :{field}")
+
+    has_settings = any(field in body for field in SITE_MEMBER_FIELDS)
+    if "label" in body:
+        label = body["label"]
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError("invalid_label")
+        put("label", label.strip())
+    if "allowed_origins" in body:
+        put("allowed_origins", _valid_origins(body["allowed_origins"]))
+    if "voice_id" in body:
+        put("voice_id", _valid_voice(body["voice_id"]))
+    # A body with nothing a site can change is a cloud switch that forgot its
+    # switch, which is refused the way it always was.
+    if touches_cloud or not has_settings:
+        cloud_enabled = body.get("cloud_enabled")
+        if not isinstance(cloud_enabled, bool):
+            raise ValueError("invalid_cloud_enabled")
+        account_id = None
+        if cloud_enabled or body.get("account_id") is not None:
+            account_id = _valid_account_uuid(body.get("account_id"))
+            if account_id is None:
+                raise ValueError("invalid_account_id")
+        put("cloud_enabled", cloud_enabled)
+        if account_id is not None:
+            put("account_id", account_id)
+    if not site:
         raise LookupError("site_not_found")
-    names = {"#cloud": "cloud_enabled", "#updated": "updated_at"}
-    values: dict[str, Any] = {":cloud": cloud_enabled, ":updated": _utc_now_iso()}
-    expression = "SET #cloud = :cloud, #updated = :updated"
-    if account_id is not None:
-        names["#account"] = "account_id"
-        values[":account"] = account_id
-        expression += ", #account = :account"
+
     updated = _sites.update_item(
         Key={"site_id": site_id},
-        UpdateExpression=expression,
+        UpdateExpression="SET " + ", ".join(sets),
         ExpressionAttributeNames=names,
         ExpressionAttributeValues=values,
         ReturnValues="ALL_NEW",
@@ -1812,9 +2107,8 @@ def _update_site(
     return _response(
         200,
         {
-            "site_id": site_id,
-            "cloud_enabled": updated.get("cloud_enabled") is True,
-            "account_id": updated.get("account_id"),
+            **_site_summary(updated),
+            "allowed_origins": list(updated.get("allowed_origins") or []),
         },
     )
 
@@ -1823,16 +2117,65 @@ def _delete_site(site_id: str, headers: dict[str, str]) -> dict[str, Any]:
     """Delete a site key.
 
     :param site_id: The site key identifier to delete.
-    :param headers: Request headers for auth (operator-only).
+    :param headers: Request headers for auth (operators and the owning
+        Account's members).
     :returns: 200 with the deleted site id.
     :raises LookupError: If no site exists for the given id.
     """
-    _require_operator(headers)
-    item = _sites.get_item(Key={"site_id": site_id}).get("Item")
-    if not item:
-        raise LookupError("site_not_found")
+    _site_for_caller(site_id, headers)
     _sites.delete_item(Key={"site_id": site_id})
     return _response(200, {"site_id": site_id, "deleted": True})
+
+
+def _list_site_narrations(
+    site_id: str, headers: dict[str, str], query_params: dict[str, str]
+) -> dict[str, Any]:
+    """List one site's narrations, newest first, from ``site_id-created_at-index``.
+
+    :param site_id: The site whose narrations to list.
+    :param headers: Request headers for auth.
+    :param query_params: Optional ``limit`` (1 to 100) and ``next_token``.
+    :returns: 200 with ``{"jobs": [...], "next_token": str | None}``.
+    """
+    _site_for_caller(site_id, headers)
+    limit = min(100, max(1, int(query_params.get("limit") or 25)))
+    kwargs: dict[str, Any] = {
+        "IndexName": "site_id-created_at-index",
+        "KeyConditionExpression": "site_id = :site",
+        "ExpressionAttributeValues": {":site": site_id},
+        "ScanIndexForward": False,
+        "Limit": limit,
+    }
+    start_key = _decode_cursor(query_params.get("next_token"))
+    if start_key:
+        if start_key.get("site_id") != site_id:
+            raise ValueError("invalid_next_token")
+        kwargs["ExclusiveStartKey"] = start_key
+    page = _jobs.query(**kwargs)
+    jobs = []
+    for item in page.get("Items") or []:
+        row = _job_row(item)
+        row["waiting_message"] = _waiting_message(item)
+        jobs.append(row)
+    return _response(
+        200,
+        {"jobs": jobs, "next_token": _encode_cursor(page.get("LastEvaluatedKey"))},
+    )
+
+
+def _regenerate_site_narration(
+    site_id: str, content_hash: str, headers: dict[str, str]
+) -> dict[str, Any]:
+    """Regenerate one of a site's narrations, for its Account's members.
+
+    :param site_id: The site the narration belongs to.
+    :param content_hash: The narration's content hash.
+    :param headers: Request headers for auth.
+    :returns: 200 with the job reset to pending.
+    :raises PermissionError: ``site_mismatch`` when the job is another site's.
+    """
+    _site_for_caller(site_id, headers)
+    return _regenerate_job(content_hash, site_id=site_id)
 
 
 ALERT_MIN_INTERVAL_SECONDS = 6 * 60 * 60
@@ -1843,8 +2186,9 @@ def _alert_session(body: dict[str, Any]) -> dict[str, Any]:
 
     Unauthenticated on purpose: a worker whose refresh token is already dead
     cannot present a bearer token, yet that is exactly when it needs help.
-    Abuse is bounded by verifying the email is a real Cognito user and
-    rate-limiting per email/kind via a DynamoDB TTL item.
+    Abuse is bounded by verifying the email belongs to a person who has signed
+    in to the Studio user pool and rate-limiting per email/kind via a DynamoDB
+    TTL item.
 
     :param body: ``{"operator_email", "kind", "machine"}``.
     :returns: 200 on send, 404 for unknown user, 429 when rate-limited.
@@ -1857,16 +2201,22 @@ def _alert_session(body: dict[str, Any]) -> dict[str, Any]:
 
     if not USER_POOL_ID:
         return _response(503, {"error": "alerts_not_configured"})
+    # People sign in with Google, so their pool username is a generated
+    # "Google_<id>" and only their email attribute matches the address.
+    filter_value = operator_email.replace("\\", "").replace('"', "")
     try:
-        _cognito.admin_get_user(
+        found = _cognito.list_users(
             UserPoolId=USER_POOL_ID,
-            Username=operator_email,
+            Filter=f'email = "{filter_value}"',
+            Limit=1,
         )
     except ClientError as exc:
         code = exc.response.get("Error", {}).get("Code", "")
-        if code in ("UserNotFoundException", "ResourceNotFoundException"):
+        if code == "ResourceNotFoundException":
             return _response(404, {"error": "unknown_operator"})
         return _response(500, {"error": "lookup_failed"})
+    if not found.get("Users"):
+        return _response(404, {"error": "unknown_operator"})
 
     rate_key = f"alert:{operator_email}:{kind}"
     now = int(time.time())
@@ -1891,15 +2241,15 @@ def _alert_session(body: dict[str, Any]) -> dict[str, Any]:
     if not SES_FROM_ADDRESS or SES_FROM_ADDRESS == "babulus@example.com":
         return _response(200, {"sent": False, "reason": "ses_not_configured"})
     subject = (
-        "Auritus worker session expiring soon"
+        "Babulus worker session expiring soon"
         if kind == "warning"
-        else "Auritus worker session expired"
+        else "Babulus worker session expired"
     )
     action = "renew soon" if kind == "warning" else "re-authenticate now"
     body_text = (
-        f"The Auritus local worker on {machine or 'an unknown machine'} reports "
+        f"The Babulus local worker on {machine or 'an unknown machine'} reports "
         f"that its operator session is {'near expiry' if kind == 'warning' else 'expired'}. "
-        f"Run `auritus login` to {action} and resume unattended operation."
+        f"Run `babulus login` to {action} and resume unattended operation."
     )
     try:
         _ses.send_email(
@@ -1999,7 +2349,7 @@ def _get_admin_costs(
     ``batch_telemetry`` on every job completion -- never the jobs table.
     See ``_get_admin_overview`` above for the defect class this
     deliberately avoids: a size-limited ``Scan`` over jobs silently misses
-    recent data as the table grows (auritus-294fa6).
+    recent data as the table grows.
 
     Query shape depends on whether ``site_id`` is given, because the
     rollup table's key (partition ``site_id``, sort ``date``) is built for
@@ -2282,6 +2632,37 @@ def _list_admin_jobs_unfiltered(
     return page, next_cursor
 
 
+def _job_row(item: dict[str, Any]) -> dict[str, Any]:
+    """Return the fields a job listing shows for one job.
+
+    :param item: The job record.
+    :returns: The listing row. Never the job token or the site key.
+    """
+    audio_key = item.get("audio_key")
+    return {
+        "content_hash": item["content_hash"],
+        "kind": item.get("kind", "speech"),
+        "status": item.get("status"),
+        "waiting_reason": item.get("waiting_reason"),
+        "tts_backend": item.get("tts_backend"),
+        "voice_id": item.get("voice_id"),
+        "text": str(item.get("text", ""))[:120],
+        "name": item.get("name", ""),
+        "byline": item.get("byline", ""),
+        "site_id": item.get("site_id"),
+        "worker_type": item.get("worker_type"),
+        "claimed_by": item.get("claimed_by") or item.get("claim_owner"),
+        "created_at": item.get("created_at"),
+        "claimed_at": item.get("claimed_at"),
+        "completed_at": item.get("completed_at"),
+        "failed_at": item.get("failed_at"),
+        "duration_seconds": item.get("duration_seconds"),
+        "error_message": item.get("error_message"),
+        "audio_url": _audio_url(audio_key) if audio_key else None,
+        "output_url": _audio_url(item.get("output_key")),
+    }
+
+
 def _list_admin_jobs(
     headers: dict[str, str], query_params: dict[str, str]
 ) -> dict[str, Any]:
@@ -2305,33 +2686,7 @@ def _list_admin_jobs(
         items, next_cursor = _list_admin_jobs_unfiltered(limit, multi_cursor)
         next_token = _encode_cursor(next_cursor)
 
-    formatted_jobs = []
-    for item in items:
-        audio_key = item.get("audio_key")
-        formatted_jobs.append(
-            {
-                "content_hash": item["content_hash"],
-                "kind": item.get("kind", "speech"),
-                "status": item.get("status"),
-                "waiting_reason": item.get("waiting_reason"),
-                "tts_backend": item.get("tts_backend"),
-                "voice_id": item.get("voice_id"),
-                "text": str(item.get("text", ""))[:120],
-                "name": item.get("name", ""),
-                "byline": item.get("byline", ""),
-                "site_id": item.get("site_id"),
-                "worker_type": item.get("worker_type"),
-                "claimed_by": item.get("claimed_by") or item.get("claim_owner"),
-                "created_at": item.get("created_at"),
-                "claimed_at": item.get("claimed_at"),
-                "completed_at": item.get("completed_at"),
-                "failed_at": item.get("failed_at"),
-                "duration_seconds": item.get("duration_seconds"),
-                "error_message": item.get("error_message"),
-                "audio_url": _audio_url(audio_key) if audio_key else None,
-                "output_url": _audio_url(item.get("output_key")),
-            }
-        )
+    formatted_jobs = [_job_row(item) for item in items]
 
     return _response(200, {"jobs": formatted_jobs, "next_token": next_token})
 
@@ -2567,9 +2922,24 @@ def _regenerate_admin_job(content_hash: str, headers: dict[str, str]) -> dict[st
     :raises ConflictError: If the job is already pending or claimed.
     """
     _require_operator(headers)
+    return _regenerate_job(content_hash)
+
+
+def _regenerate_job(content_hash: str, site_id: str | None = None) -> dict[str, Any]:
+    """Reset a finished job to pending, after the caller has been authorized.
+
+    :param content_hash: The content hash identifying the job.
+    :param site_id: When given, the job must belong to this site.
+    :returns: 200 with the job reset to pending.
+    :raises LookupError: If no job exists for the given content hash.
+    :raises PermissionError: ``site_mismatch`` for another site's job.
+    :raises ConflictError: If the job is already pending or claimed.
+    """
     item = _jobs.get_item(Key={"content_hash": content_hash}).get("Item")
     if not item:
         raise LookupError("job_not_found")
+    if site_id is not None and item.get("site_id") != site_id:
+        raise PermissionError("site_mismatch")
     status = item.get("status")
     if status in ("pending", "claimed"):
         raise ConflictError(f"job_is_{status}")

@@ -1,6 +1,6 @@
 Feature: Reference voices come only from an explicit folder
   Cloning backends read reference voices (<id>.wav plus <id>.txt) from a
-  folder the caller names: the voices_dir argument, or else AURITUS_VOICES.
+  folder the caller names: the voices_dir argument, or else BABULUS_VOICES.
   Nothing is picked up from the current directory, the package's own
   location, or a container path, and there are no hidden aliases.
 
@@ -16,8 +16,8 @@ Feature: Reference voices come only from an explicit folder
     When I resolve reference audio for "impostor"
     Then no reference audio is found
 
-  Scenario: AURITUS_VOICES names the folder when no argument does
-    Given AURITUS_VOICES points at a folder containing "narrator.wav" and "narrator.txt"
+  Scenario: BABULUS_VOICES names the folder when no argument does
+    Given BABULUS_VOICES points at a folder containing "narrator.wav" and "narrator.txt"
     When I resolve reference audio for "narrator"
     Then the reference is that folder's "narrator.wav"
     And the reference transcript is read from that folder's "narrator.txt"
@@ -34,5 +34,5 @@ Feature: Reference voices come only from an explicit folder
 
   Scenario: The local worker names the voices folder it uses
     Given worker config without a voices_dir
-    When the worker's voices folder is resolved in "/srv/auritus"
-    Then the worker voices folder is "/srv/auritus/voices"
+    When the worker's voices folder is resolved in "/srv/babulus"
+    Then the worker voices folder is "/srv/babulus/voices"

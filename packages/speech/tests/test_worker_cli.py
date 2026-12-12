@@ -1,4 +1,4 @@
-"""Tests for the auritus worker CLI flag wiring."""
+"""Tests for the babulus worker CLI flag wiring."""
 
 from __future__ import annotations
 

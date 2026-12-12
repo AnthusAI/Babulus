@@ -21,7 +21,7 @@ every job regardless of worker type, so the router Lambda's
 job (local or Batch) goes through, avoiding a duplicated constant.
 
 Correlation: the Batch job's own environment overrides (which carry
-``AURITUS_CONTENT_HASH``, set by the Step Functions ``BatchSubmitJob`` task)
+``BABULUS_CONTENT_HASH``, set by the Step Functions ``BatchSubmitJob`` task)
 are not reliably present on the EventBridge event -- AWS does not document
 whether ``detail.container.environment`` on a Job State Change event
 reflects the per-submission ``containerOverrides`` merged with the job

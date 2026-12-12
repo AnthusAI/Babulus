@@ -365,7 +365,7 @@ def step_local_job_completes(context) -> None:
         "PUT",
         f"/jobs/{content_hash}/done",
         body={"audio_key": f"audio/{content_hash}.wav"},
-        headers={"x-auritus-job-token": token},
+        headers={"x-babulus-job-token": token},
         path_parameters={"hash": content_hash},
     )
     response = context.router_module.handler(event, None)
@@ -426,7 +426,7 @@ def step_jobs_complete_for_two_sites(context, site_a: str, site_b: str) -> None:
             "PUT",
             f"/jobs/{content_hash}/done",
             body={"audio_key": f"audio/{content_hash}.wav"},
-            headers={"x-auritus-job-token": token},
+            headers={"x-babulus-job-token": token},
             path_parameters={"hash": content_hash},
         )
         response = context.router_module.handler(event, None)

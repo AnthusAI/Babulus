@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move stored Auritus jobs to the canonical SHA-256 content hash.
+"""Move stored Babulus jobs to the canonical SHA-256 content hash.
 
 Earlier embeds keyed jobs by a 32-bit FNV-1a hash computed in the browser.
 The API now computes the canonical hash itself (SHA-256 of normalized text,
@@ -55,7 +55,7 @@ sys.path.insert(
     ),
 )
 
-from auritus_content_hash import content_hash  # noqa: E402
+from babulus_content_hash import content_hash  # noqa: E402
 
 FINISHED_STATUSES = ("done", "failed")
 IN_FLIGHT_STATUSES = ("pending", "claimed")

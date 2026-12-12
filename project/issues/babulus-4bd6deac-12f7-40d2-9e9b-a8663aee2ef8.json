@@ -1,0 +1,33 @@
+{
+  "id": "babulus-4bd6deac-12f7-40d2-9e9b-a8663aee2ef8",
+  "title": "Merge Babulus PR 32 (Ryan merges)",
+  "description": "Merge https://github.com/AnthusAI/Babulus/pull/32. Ryan merges it himself, because the merge deploys the control plane to babulus-production. That deploy includes PR 31's Google-only operator sign-in, the per-site cloud switch and the ECR lifecycle rule.\n\nOpen questions for Ryan\n- Merge PR 32 now, knowing the merge deploys the control plane to babulus-production with those three changes (Google-only operator sign-in, per-site cloud switch, ECR lifecycle rule)?",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "4779d7ad-8685-4474-a29b-a175044a0998",
+      "author": "home",
+      "text": "## Ready for Ryan (Dec 12): what merging PR 32 now deploys\n\nPR 32's branch now also holds PRs 33 (this board), 34 (the rename), 35 (the embed on babul.us), 36 (permanent audio links, origin check, CloudFront read limited to audio/* and video/*) and 37 (one sign-in). The Narration-area PR will land there too. Merging PR 32 into `main` deploys all of it.\n\n**What changes in AWS (babulus-production):**\n- Control plane: PR 31's changes, the ECR lifecycle rule, `BABULUS_*` env names, the `X-Babulus-Site-Key` CORS header, a CloudFront OAC and a response-headers policy, and a scoped bucket-policy grant for CloudFront.\n- The control plane's own Cognito user pool, hosted domain, Google IdP, app clients and authorizer Lambda are **deleted**, which signs out anyone on that pool. They're replaced by a JWT authorizer on the babul.us user pool.\n- Studio (Amplify): an `operators` group, its group role, and two SSM parameters under `/babulus/studio/main/auth/`.\n- The first control-plane deploy after the merge may fail on the missing SSM parameters if it runs before the Studio build publishes them. That's expected and changes nothing. Rerun it after step 1 below.\n\n**After merging, in order** (admin session, `AWS_PROFILE=<babulus-production profile>`):\n1. Wait for the Studio build on `main`, then check `aws ssm get-parameters-by-path --region us-east-1 --path /babulus/studio/main/auth` and `aws cognito-idp get-group --region us-east-1 --group-name operators --user-pool-id <user-pool-id>`.\n2. Update the deploy roles: `infra/control-plane-deploy/bootstrap.sh --account <account id>`.\n3. Rerun the control-plane deploy: `gh workflow run control-plane-deploy.yml --repo AnthusAI/Babulus --ref main`.\n4. If the Amplify app lacks them, set `BABULUS_APP_ORIGIN` and `BABULUS_JOBS_API_ENDPOINT` (the stack's `ApiUrl` output: `aws cloudformation describe-stacks --stack-name BabulusControlPlane --query \"Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue\" --output text`), then rebuild the Studio.\n5. Sign in at babul.us once, then `infra/control-plane-deploy/add-operator.sh --account <account id> --email <your address>`, and run `babulus login babul.us` again.\n6. Check local-first: `babulus whoami`, then `babulus worker`. A test narration should be claimed by the local worker (worker_type local) within seconds.\n7. Spot-check the CDN: an `audio/<hash>.wav` URL should return 200, and a `store/<hash>` URL through the same distribution should return 403.\n8. Optional cleanup: `aws secretsmanager delete-secret --secret-id babulus-control-plane-google-oauth --recovery-window-in-days 7`. Also remove the old `babulus-control-plane-auth` redirect URI from the Google client.\n\nThen: create MoM's site under Narration (see babulus-63b268) and decide MoM's voice and cloud generation.",
+      "created_at": "2026-12-12T11:25:21.622800Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-12T09:06:41.738921Z",
+  "updated_at": "2026-12-12T11:25:21.623007Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

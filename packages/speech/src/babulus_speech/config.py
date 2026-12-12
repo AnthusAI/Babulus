@@ -1,4 +1,4 @@
-"""Configuration loader for ~/.auritus/config or ./.auritus/config (TOML)."""
+"""Configuration loader for ~/.babulus/config or ./.babulus/config (TOML)."""
 
 from __future__ import annotations
 
@@ -19,16 +19,16 @@ DEFAULT_TTS_BACKEND = "kokoro"
 
 def local_config_path() -> Path:
     """Return the project-local config path (may not exist)."""
-    return Path.cwd() / ".auritus" / "config"
+    return Path.cwd() / ".babulus" / "config"
 
 
 def config_dir() -> Path:
-    """Return the global Auritus config directory under the user home."""
-    return Path.home() / ".auritus"
+    """Return the global Babulus config directory under the user home."""
+    return Path.home() / ".babulus"
 
 
 def global_config_path() -> Path:
-    """Return the global Auritus TOML config path."""
+    """Return the global Babulus TOML config path."""
     return config_dir() / "config"
 
 
@@ -45,9 +45,6 @@ def default_config() -> dict[str, Any]:
     return {
         "api_endpoint": "",
         "region": "us-east-1",
-        "cognito_client_id": "",
-        "user_pool_id": "",
-        "cognito_domain": "",
         "batch_queue": "",
         "s3_bucket": "",
         "cloudfront_domain": "",
@@ -80,16 +77,16 @@ def _default_save_path() -> Path:
     config_path()'s own read-side preference) -- that's deliberate, project-
     scoped config is a real feature. But when *neither* file exists yet, the
     old fallback was local_config_path(), which meant the very first
-    `auritus config set` (or any other unqualified save_config() call) run
+    `babulus config set` (or any other unqualified save_config() call) run
     from inside a project directory silently created a new project-local
     config instead of the global one -- surprising for a command whose own
-    --help says "global or ./.auritus/config", and exactly the trap a config
+    --help says "global or ./.babulus/config", and exactly the trap a config
     test fell into: it patched the global config directory but not
     local_config_path()'s cwd, so save_config() picked the unmocked local
     path and wrote a real file into whatever directory happened to be the
     test runner's cwd. Default to global when nothing exists yet; a local
     config is something a caller opts into (an explicit path, or by having
-    already created ./.auritus/config themselves), not something that gets
+    already created ./.babulus/config themselves), not something that gets
     created as a side effect of the first write.
     """
     if local_config_path().is_file():

@@ -3,7 +3,7 @@ import {
   hasDataAttribute,
   readDataAttribute,
 } from "./attributes.js";
-import { AuritusApiClient } from "./api.js";
+import { BabulusApiClient } from "./api.js";
 import { visitorMessage } from "./user-message.js";
 import {
   computeContentHash,
@@ -12,22 +12,22 @@ import {
 } from "./generator/index.js";
 import { mountPlayer } from "./player/index.js";
 
-export { AuritusApiClient } from "./api.js";
+export { BabulusApiClient } from "./api.js";
 export type { CreateJobBody, JobRecord, JobStatus } from "./api.js";
 export {
   computeContentHash,
   generateTtsText,
   normalizeText,
   readEmbedMetadata,
-  AURITUS_BREAK_MARKER,
-  AURITUS_PAUSE_MARKER,
-  AURITUS_VOICE_RESET_MARKER,
+  BABULUS_BREAK_MARKER,
+  BABULUS_PAUSE_MARKER,
+  BABULUS_VOICE_RESET_MARKER,
   formatVoiceMarker,
 } from "./generator/index.js";
 export { mountPlayer, rewindIfEnded } from "./player/index.js";
 
 /**
- * Configuration options parsed from an Auritus embed script or container tag.
+ * Configuration options parsed from an Babulus embed script or container tag.
  */
 export interface EmbedScriptConfig {
   siteKey: string;
@@ -84,9 +84,9 @@ function apiBaseFromElement(element: HTMLElement): string {
     }
   }
   console.warn(
-    `Auritus embed: data-auritus-api is not set. Falling back to "${fallback}". ` +
+    `Babulus embed: data-babulus-api is not set. Falling back to "${fallback}". ` +
       "If your embed is served from a CDN or static host, set " +
-      'data-auritus-api="https://YOUR_API_GATEWAY_URL" on the script tag.',
+      'data-babulus-api="https://YOUR_API_GATEWAY_URL" on the script tag.',
   );
   return fallback;
 }
@@ -107,7 +107,7 @@ function parseListAttribute(value: string | null): string[] {
 export function readEmbedConfig(element: HTMLElement): EmbedScriptConfig {
   const siteKey = readDataAttribute(element, "site-key")?.trim();
   if (!siteKey) {
-    throw new Error("Auritus embed: data-auritus-site-key is required");
+    throw new Error("Babulus embed: data-babulus-site-key is required");
   }
   const ttsBackend =
     readDataAttribute(element, "tts-backend")?.trim() || "kokoro";
@@ -128,7 +128,7 @@ export function readEmbedConfig(element: HTMLElement): EmbedScriptConfig {
 }
 
 /**
- * Options for programmatically booting the Auritus embed script.
+ * Options for programmatically booting the Babulus embed script.
  */
 export interface BootOptions {
   script?: HTMLScriptElement;
@@ -138,11 +138,11 @@ export interface BootOptions {
 let bootGeneration = 0;
 
 /**
- * Stop polling and remove every mounted Auritus player.
+ * Stop polling and remove every mounted Babulus player.
  */
 export function disposePlayers(root: ParentNode = document): void {
-  for (const host of root.querySelectorAll(".auritus-root")) {
-    host.dispatchEvent(new Event("auritus-dispose"));
+  for (const host of root.querySelectorAll(".babulus-root")) {
+    host.dispatchEvent(new Event("babulus-dispose"));
     host.remove();
   }
 }
@@ -159,12 +159,12 @@ export async function boot(options: BootOptions = {}): Promise<HTMLElement> {
       dataAttributeSelector("site-key"),
     ) as HTMLElement | null);
   if (!element) {
-    throw new Error("Auritus embed: [data-auritus-site-key] not found");
+    throw new Error("Babulus embed: [data-babulus-site-key] not found");
   }
 
   if (generation !== bootGeneration) {
     const skipped = document.createElement("div");
-    skipped.setAttribute("data-auritus-boot-skipped", "true");
+    skipped.setAttribute("data-babulus-boot-skipped", "true");
     return skipped;
   }
 
@@ -172,7 +172,7 @@ export async function boot(options: BootOptions = {}): Promise<HTMLElement> {
 
   if (generation !== bootGeneration) {
     const skipped = document.createElement("div");
-    skipped.setAttribute("data-auritus-boot-skipped", "true");
+    skipped.setAttribute("data-babulus-boot-skipped", "true");
     return skipped;
   }
 
@@ -190,24 +190,24 @@ export async function boot(options: BootOptions = {}): Promise<HTMLElement> {
 
   if (generation !== bootGeneration) {
     const skipped = document.createElement("div");
-    skipped.setAttribute("data-auritus-boot-skipped", "true");
+    skipped.setAttribute("data-babulus-boot-skipped", "true");
     return skipped;
   }
 
-  const api = new AuritusApiClient({
+  const api = new BabulusApiClient({
     baseUrl: config.apiBaseUrl,
     siteKey: config.siteKey,
   });
 
   const host = document.createElement("div");
-  host.className = "auritus-root";
-  host.setAttribute("data-auritus-hash", contentHash);
+  host.className = "babulus-root";
+  host.setAttribute("data-babulus-hash", contentHash);
 
   if (config.playerHost) {
     const mountPoint = document.querySelector(config.playerHost);
     if (!mountPoint) {
       throw new Error(
-        `Auritus embed: player host not found: ${config.playerHost}`,
+        `Babulus embed: player host not found: ${config.playerHost}`,
       );
     }
     mountPoint.appendChild(host);
@@ -224,10 +224,10 @@ export async function boot(options: BootOptions = {}): Promise<HTMLElement> {
   });
 
   if (generation !== bootGeneration) {
-    mounted.dispatchEvent(new Event("auritus-dispose"));
+    mounted.dispatchEvent(new Event("babulus-dispose"));
     mounted.remove();
     const skipped = document.createElement("div");
-    skipped.setAttribute("data-auritus-boot-skipped", "true");
+    skipped.setAttribute("data-babulus-boot-skipped", "true");
     return skipped;
   }
 
@@ -242,7 +242,7 @@ export async function boot(options: BootOptions = {}): Promise<HTMLElement> {
     });
   } catch (err) {
     if (generation === bootGeneration) {
-      const errorEl = host.shadowRoot?.querySelector(".auritus-error");
+      const errorEl = host.shadowRoot?.querySelector(".babulus-error");
       if (errorEl instanceof HTMLElement) {
         errorEl.hidden = false;
         errorEl.textContent = visitorMessage(err);
@@ -252,10 +252,10 @@ export async function boot(options: BootOptions = {}): Promise<HTMLElement> {
   }
 
   if (generation !== bootGeneration) {
-    mounted.dispatchEvent(new Event("auritus-dispose"));
+    mounted.dispatchEvent(new Event("babulus-dispose"));
     mounted.remove();
     const skipped = document.createElement("div");
-    skipped.setAttribute("data-auritus-boot-skipped", "true");
+    skipped.setAttribute("data-babulus-boot-skipped", "true");
     return skipped;
   }
 
@@ -289,5 +289,5 @@ if (typeof document !== "undefined" && shouldAutoBoot()) {
   }
 }
 
-const auritusGlobal = { boot, disposePlayers };
-export default auritusGlobal;
+const babulusGlobal = { boot, disposePlayers };
+export default babulusGlobal;

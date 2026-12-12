@@ -33,7 +33,7 @@ def test_batch_gpu_job_fits_g4dn_xlarge() -> None:
                 "Environment": Match.array_with(
                     [
                         Match.object_like(
-                            {"Name": "AURITUS_TTS_BACKEND", "Value": "kokoro"}
+                            {"Name": "BABULUS_TTS_BACKEND", "Value": "kokoro"}
                         ),
                     ]
                 ),

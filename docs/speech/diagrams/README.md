@@ -1,4 +1,4 @@
-# Auritus diagrams
+# Babulus diagrams
 
 These diagrams are source-controlled D2 files. They are the single source of
 truth for the copies in `docs/diagrams/rendered/` and `site/public/diagrams/`.

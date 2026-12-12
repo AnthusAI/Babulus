@@ -1,10 +1,10 @@
-import type { AuritusApiClient, JobRecord } from "../api.js";
+import type { BabulusApiClient, JobRecord } from "../api.js";
 import { visitorMessage } from "../user-message.js";
 import { PLAYER_STYLES } from "./styles.js";
 
 export interface MountPlayerOptions {
   host: HTMLElement;
-  api: AuritusApiClient;
+  api: BabulusApiClient;
   contentHash: string;
   name: string;
   byline: string;
@@ -89,37 +89,37 @@ export function mountPlayer(options: MountPlayerOptions): HTMLElement {
   shadow.appendChild(style);
 
   const root = document.createElement("div");
-  root.className = "auritus-player";
+  root.className = "babulus-player";
   root.innerHTML = `
-    <div class="auritus-meta">
-      <p class="auritus-name"></p>
-      <p class="auritus-byline"></p>
+    <div class="babulus-meta">
+      <p class="babulus-name"></p>
+      <p class="babulus-byline"></p>
     </div>
-    <div class="auritus-pending">
-      <button type="button" class="auritus-play" aria-label="Play">
+    <div class="babulus-pending">
+      <button type="button" class="babulus-play" aria-label="Play">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
           <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"/>
         </svg>
       </button>
-      <span class="auritus-status"></span>
+      <span class="babulus-status"></span>
     </div>
-    <audio class="auritus-audio" controls hidden></audio>
-    <p class="auritus-error" hidden></p>
+    <audio class="babulus-audio" controls hidden></audio>
+    <p class="babulus-error" hidden></p>
   `;
   shadow.appendChild(root);
 
-  const nameEl = root.querySelector(".auritus-name") as HTMLParagraphElement;
-  const bylineEl = root.querySelector(".auritus-byline") as HTMLParagraphElement;
-  const pendingEl = root.querySelector(".auritus-pending") as HTMLDivElement;
-  const playBtn = root.querySelector(".auritus-play") as HTMLButtonElement;
-  const statusEl = root.querySelector(".auritus-status") as HTMLSpanElement;
-  const errorEl = root.querySelector(".auritus-error") as HTMLParagraphElement;
+  const nameEl = root.querySelector(".babulus-name") as HTMLParagraphElement;
+  const bylineEl = root.querySelector(".babulus-byline") as HTMLParagraphElement;
+  const pendingEl = root.querySelector(".babulus-pending") as HTMLDivElement;
+  const playBtn = root.querySelector(".babulus-play") as HTMLButtonElement;
+  const statusEl = root.querySelector(".babulus-status") as HTMLSpanElement;
+  const errorEl = root.querySelector(".babulus-error") as HTMLParagraphElement;
   // The real player: native browser media controls (scrubbing, volume,
   // and on Chromium/Edge a playback-speed menu) rather than a hand-built
   // play button and progress bar. Hidden until a job is done and has a
   // src -- an <audio controls> with nothing to play is confusing chrome,
   // not a player.
-  const audio = root.querySelector(".auritus-audio") as HTMLAudioElement;
+  const audio = root.querySelector(".babulus-audio") as HTMLAudioElement;
   // "metadata" (not "none"): fetches just the file header via a small
   // range request as soon as src is set, so the real duration is known
   // immediately once revealed, before the reader presses Play. The job
@@ -138,7 +138,7 @@ export function mountPlayer(options: MountPlayerOptions): HTMLElement {
   let refreshInFlight = false;
   let settled = false;
   let pendingPlay =
-    host.parentElement?.getAttribute("data-auritus-play-intent") === "true";
+    host.parentElement?.getAttribute("data-babulus-play-intent") === "true";
 
   playBtn.disabled = false;
   if (pendingPlay) {
@@ -248,7 +248,7 @@ export function mountPlayer(options: MountPlayerOptions): HTMLElement {
   startPolling();
 
   host.addEventListener(
-    "auritus-dispose",
+    "babulus-dispose",
     () => {
       settled = true;
       stopPolling();

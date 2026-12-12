@@ -17,9 +17,9 @@ import httpx
 import typer
 
 from babulus_speech.api import (
-    AuritusApiError,
-    AuritusClient,
-    AuritusSessionExpiredError,
+    BabulusApiError,
+    BabulusClient,
+    BabulusSessionExpiredError,
 )
 from babulus_speech.config import load_config
 from babulus_speech.tts import get_backend
@@ -27,7 +27,7 @@ from babulus_speech.worker import video as video_mod
 
 
 def _heartbeat_loop(
-    client: AuritusClient,
+    client: BabulusClient,
     content_hash: str,
     owner: str,
     claim_token: str | None,
@@ -48,7 +48,7 @@ def _heartbeat_loop(
     while not stop.wait(interval):
         try:
             client.renew_claim(content_hash, owner, claim_token, claim_seconds)
-        except AuritusApiError as exc:
+        except BabulusApiError as exc:
             if exc.status_code == 409:
                 lost.set()
                 return
@@ -128,7 +128,7 @@ def _resolve_video(
 
 
 def _run_video_job(
-    client: AuritusClient,
+    client: BabulusClient,
     content_hash: str,
     owner: str,
     claim_token: str | None,
@@ -208,7 +208,7 @@ def _run_video_job(
             claim_token=claim_token,
         )
         emit({"event": "done", "content_hash": content_hash, "kind": "video"})
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         if exc.status_code != 409:
             emit({"event": "message", "text": f"Could not record the result: {exc}"})
             return
@@ -277,8 +277,8 @@ def run_worker(
     )
 
     try:
-        client = AuritusClient()
-    except AuritusApiError as exc:
+        client = BabulusClient()
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise SystemExit(1) from exc
 
@@ -289,14 +289,14 @@ def run_worker(
         try:
             jobs = client.list_claimable()
             emit({"event": "message", "text": f"Found {len(jobs)} claimable jobs"})
-        except AuritusSessionExpiredError as exc:
+        except BabulusSessionExpiredError as exc:
             typer.secho(
                 f"Session expired: {exc}",
                 fg=typer.colors.RED,
                 err=True,
             )
             raise SystemExit(2) from exc
-        except AuritusApiError as exc:
+        except BabulusApiError as exc:
             typer.secho(
                 f"list_claimable failed: {exc}",
                 fg=typer.colors.YELLOW,
@@ -317,7 +317,7 @@ def run_worker(
                 continue
             try:
                 claim = client.claim_job(content_hash, owner, claim_timeout)
-            except AuritusApiError:
+            except BabulusApiError:
                 typer.echo(f"Claim failed for {content_hash[:16]}", err=True)
                 continue
             if (
@@ -421,7 +421,7 @@ def run_worker(
                         owner=owner,
                         claim_token=claim_token,
                     )
-                except AuritusApiError as mark_exc:
+                except BabulusApiError as mark_exc:
                     typer.secho(
                         f"Failed to release claim for {content_hash[:16]} "
                         f"after generation failure (job left claimed): {mark_exc}",
@@ -449,7 +449,7 @@ def run_worker(
                     owner=owner,
                     claim_token=claim_token,
                 )
-            except AuritusApiError as exc:
+            except BabulusApiError as exc:
                 if exc.status_code != 409:
                     raise
                 typer.secho(

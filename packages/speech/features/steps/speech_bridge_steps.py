@@ -85,7 +85,7 @@ def check_artifacts(context):
             hashlib.sha256(wav.readframes(wav.getnframes())).hexdigest()
             == result["pcmSha256"]
         )
-    assert result["extensions"]["auritus.simulation"]["simulated"] is True
+    assert result["extensions"]["babulus.simulation"]["simulated"] is True
     context.directory.cleanup()
 
 
@@ -270,7 +270,7 @@ def prepare_injected_kokoro(context):
         "modelRevision": "a" * 40,
         "cacheDisabledReason": None,
         "options": {"speed": True},
-        "extensions": {"auritus.kokoro": {"voiceRevision": "a" * 40}},
+        "extensions": {"babulus.kokoro": {"voiceRevision": "a" * 40}},
     }
 
 
@@ -297,7 +297,7 @@ def publish_injected_kokoro(context):
 def check_injected_kokoro(context):
     assert context.result["provenance"]["modelRevision"] == "a" * 40
     assert context.result["provenance"]["backend"] == "kokoro"
-    assert context.result["extensions"]["auritus.simulation"]["simulated"] is False
+    assert context.result["extensions"]["babulus.simulation"]["simulated"] is False
     data = (Path(context.directory.name) / "speech.wav").read_bytes()
     assert hashlib.sha256(data).hexdigest() == context.result["audioSha256"]
     context.optional_modules.stop()
@@ -354,7 +354,7 @@ def bind_snapshots(context):
         directory.mkdir()
         context.request["outputDir"] = str(directory)
         context.capabilities["modelRevision"] = letter * 40
-        context.capabilities["extensions"]["auritus.kokoro"]["voiceRevision"] = (
+        context.capabilities["extensions"]["babulus.kokoro"]["voiceRevision"] = (
             letter * 40
         )
 
@@ -411,7 +411,7 @@ def run_native_diagnostic(context):
         "outputDir": str(Path(context.directory.name).resolve()),
     }
     script = (
-        "import os\nfrom auritus import speech_bridge as b\n"
+        "import os\nfrom babulus_speech import speech_bridge as b\n"
         "original=b.synthesize\n"
         'def injected(*a,**kw):\n os.write(1,b"native diagnostic\\n"); return original(*a,**kw)\n'
         "b.synthesize=injected\nraise SystemExit(b.main())\n"
@@ -614,7 +614,7 @@ def check_simulated_capability(context):
 def known_revisions_enable_cache(context):
     assert context.capability["modelRevision"] == "a" * 40
     assert (
-        context.capability["extensions"]["auritus.kokoro"]["voiceRevision"] == "b" * 40
+        context.capability["extensions"]["babulus.kokoro"]["voiceRevision"] == "b" * 40
     )
     assert context.capability["cacheDisabledReason"] is None
 
@@ -623,7 +623,7 @@ def known_revisions_enable_cache(context):
 def unknown_voice_disables_cache(context):
     assert context.capability["modelRevision"] == "a" * 40
     assert context.capability["cacheDisabledReason"] == "Voice revision is unavailable"
-    assert "auritus.kokoro" not in context.capability["extensions"]
+    assert "babulus.kokoro" not in context.capability["extensions"]
 
 
 @when("the host synthesizes simulated speech using that capability")
@@ -658,7 +658,7 @@ def synthesize_distinct_revisions(context):
 def check_distinct_provenance(context):
     provenance = context.result["provenance"]
     assert provenance["modelRevision"] == "a" * 40
-    assert provenance["extensions"]["auritus.kokoro"]["voiceRevision"] == "b" * 40
+    assert provenance["extensions"]["babulus.kokoro"]["voiceRevision"] == "b" * 40
     assert provenance["cacheDisabledReason"] is None
     context.optional_modules.stop()
     context.directory.cleanup()

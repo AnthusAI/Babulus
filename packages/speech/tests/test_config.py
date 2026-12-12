@@ -1,4 +1,4 @@
-"""Tests for Auritus config helpers."""
+"""Tests for Babulus config helpers."""
 
 from __future__ import annotations
 
@@ -16,14 +16,14 @@ def test_default_config_has_worker_defaults(tmp_path: Path, monkeypatch) -> None
 
 def test_save_and_load_roundtrip(tmp_path: Path, monkeypatch) -> None:
     # save_config() with no explicit path resolves via _default_save_path(),
-    # which checks local_config_path() (Path.cwd() / ".auritus" / "config")
+    # which checks local_config_path() (Path.cwd() / ".babulus" / "config")
     # *before* falling back to the global path -- and falls back to the
     # *local* path, not the global one, when neither file exists yet.
     # Patching only config_dir() (the global directory) leaves local_config_path()
     # pointed at the real, unmocked cwd: every run of this test used to write
-    # a real .auritus/config (with this test's own placeholder api_endpoint)
+    # a real .babulus/config (with this test's own placeholder api_endpoint)
     # into whatever directory pytest happened to be invoked from, silently
-    # shadowing the real global config for any auritus command run there
+    # shadowing the real global config for any babulus command run there
     # afterward. chdir into the sandbox so Path.cwd() -- and therefore
     # local_config_path() -- resolves inside tmp_path too.
     monkeypatch.chdir(tmp_path)

@@ -1,6 +1,6 @@
 """Reconcile estimated daily GPU cost against the actual AWS bill.
 
-Every other cost figure Auritus reports is a modelled *estimate*: a flat
+Every other cost figure Babulus reports is a modelled *estimate*: a flat
 platform allowance, and a GPU cost computed from AWS Batch billed seconds
 multiplied by a hand-maintained hourly rate card (see
 ``cdk/stacks/backend.py``'s ``DEFAULT_GPU_HOURLY_RATE_USD`` comment -- that
@@ -15,7 +15,7 @@ Scope and two load-bearing assumptions, stated here because getting either
 wrong would make every number this Lambda produces misleading:
 
 1. **Account-wide, not per-site.** AWS Cost Explorer has no way to
-   attribute spend to an Auritus "site" -- there are no cost allocation
+   attribute spend to an Babulus "site" -- there are no cost allocation
    tags for that, and adding real tag-based per-site billing is a
    substantially larger effort than this story covers. This Lambda does
    NOT fabricate a per-site split of the actual cost. Instead, the
@@ -26,16 +26,16 @@ wrong would make every number this Lambda produces misleading:
    never collide with a real site) and the real calendar ``date``.
 
 2. **"All AWS spend on relevant services in this account" is attributed to
-   Auritus.** Cost Explorer is filtered by SERVICE (AWS Batch and its
+   Babulus.** Cost Explorer is filtered by SERVICE (AWS Batch and its
    underlying EC2 usage -- the only services this stack provisions that
    have volatile, hard-to-estimate-correctly cost; DynamoDB/Lambda/S3/
    CloudFront are all covered by the flat, already-modelled platform-cost
    estimate instead), not by a cost allocation tag scoped to this stack's
    resources specifically. That is correct ONLY if this AWS account runs
-   nothing but the Auritus ``BabulusControlPlane`` stack -- the single-dedicated-
+   nothing but the Babulus ``BabulusControlPlane`` stack -- the single-dedicated-
    account deployment model this project's own ``AGENTS.local.md``
    describes. Deployed into a shared/multi-tenant AWS account, this would
-   silently attribute other workloads' Batch/EC2 spend to Auritus too. This
+   silently attribute other workloads' Batch/EC2 spend to Babulus too. This
    assumption is NOT verified at runtime; it is a deliberate, documented
    scope limit of this story, not an accident.
 

@@ -94,7 +94,7 @@ def step_site_creates_speech(context) -> None:
     context.speech_response = _router(context).call(
         "POST",
         "/jobs",
-        headers={"x-auritus-site-key": SITE_KEY, "origin": "https://example.com"},
+        headers={"x-babulus-site-key": SITE_KEY, "origin": "https://example.com"},
         body={"text": "A narrated paragraph."},
     )
     assert context.speech_response["statusCode"] == 201, context.speech_response
@@ -129,7 +129,7 @@ def step_creates_workers(context, name: str, fps: int, workers: int) -> None:
 @when("a site key holder creates a video job")
 def step_site_key_creates(context) -> None:
     _router(context).register_site(SITE_KEY)
-    _create(context, headers={"x-auritus-site-key": SITE_KEY})
+    _create(context, headers={"x-babulus-site-key": SITE_KEY})
 
 
 @when("the operator creates a video job with no script")

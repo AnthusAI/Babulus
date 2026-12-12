@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from babulus_speech.tts.kokoro import (
-    AURITUS_BREAK_MARKER,
+    BABULUS_BREAK_MARKER,
     BREAK_SILENCE_SECONDS,
     _join_with_silence,
     split_on_breaks,
@@ -19,7 +19,7 @@ from babulus_speech.tts.kokoro import (
 
 
 def test_split_on_breaks_separates_blocks() -> None:
-    text = f"Headline{AURITUS_BREAK_MARKER}First paragraph.{AURITUS_BREAK_MARKER}Second paragraph."
+    text = f"Headline{BABULUS_BREAK_MARKER}First paragraph.{BABULUS_BREAK_MARKER}Second paragraph."
     assert split_on_breaks(text) == [
         "Headline",
         "First paragraph.",
@@ -31,7 +31,7 @@ def test_split_on_breaks_trims_and_drops_empty_segments() -> None:
     # A trailing marker (last block in the article) or two adjacent markers
     # (defensive, shouldn't happen given the generator's own dedup guard,
     # but the split must not manufacture an empty block either way).
-    text = f"  Only block.  {AURITUS_BREAK_MARKER}{AURITUS_BREAK_MARKER}  "
+    text = f"  Only block.  {BABULUS_BREAK_MARKER}{BABULUS_BREAK_MARKER}  "
     assert split_on_breaks(text) == ["Only block."]
 
 

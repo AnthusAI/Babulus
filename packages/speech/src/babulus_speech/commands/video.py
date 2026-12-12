@@ -15,9 +15,9 @@ import httpx
 import typer
 
 from babulus_speech.api import (
-    AuritusApiError,
-    AuritusClient,
-    AuritusSessionExpiredError,
+    BabulusApiError,
+    BabulusClient,
+    BabulusSessionExpiredError,
 )
 from babulus_speech.cli_output import fail, succeed
 from babulus_speech.config import load_config
@@ -61,9 +61,9 @@ def _read_json(path: Path, label: str, json_output: bool) -> dict[str, Any]:
     return value
 
 
-def _api_failure(exc: AuritusApiError, json_output: bool) -> None:
+def _api_failure(exc: BabulusApiError, json_output: bool) -> None:
     """Turn an API error into an Error and a Fix."""
-    if isinstance(exc, AuritusSessionExpiredError):
+    if isinstance(exc, BabulusSessionExpiredError):
         fail(str(exc), "Run `babulus login`.", json_output=json_output)
     text = str(exc)
     for code, fix in API_ERROR_FIXES.items():
@@ -76,7 +76,7 @@ def _api_failure(exc: AuritusApiError, json_output: bool) -> None:
     )
 
 
-def _upload_audio(client: AuritusClient, audio: Path) -> str:
+def _upload_audio(client: BabulusClient, audio: Path) -> str:
     """Put the narration audio in the content store; return its SHA-256."""
     data = audio.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -121,7 +121,7 @@ def submit(
             json_output=json_output,
         )
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         audio_sha256 = _upload_audio(client, audio) if audio else None
         result = client.create_video_job(
             script=script_doc,
@@ -130,7 +130,7 @@ def submit(
             options=options,
             name=name,
         )
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         _api_failure(exc, json_output)
     except httpx.HTTPError as exc:
         fail(
@@ -165,8 +165,8 @@ def status(
 ) -> None:
     """Show a video job's state and, while it waits, why."""
     try:
-        job = AuritusClient().get_admin_job(content_hash)
-    except AuritusApiError as exc:
+        job = BabulusClient().get_admin_job(content_hash)
+    except BabulusApiError as exc:
         _api_failure(exc, json_output)
     wanted = (
         "content_hash",
@@ -191,8 +191,8 @@ def get(
 ) -> None:
     """Download a finished video."""
     try:
-        job = AuritusClient().get_admin_job(content_hash)
-    except AuritusApiError as exc:
+        job = BabulusClient().get_admin_job(content_hash)
+    except BabulusApiError as exc:
         _api_failure(exc, json_output)
     if job.get("status") != "done" or not job.get("output_url"):
         fail(

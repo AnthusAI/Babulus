@@ -5,7 +5,7 @@ from support.operator_tokens import operator_headers
 
 def _site_headers() -> dict[str, str]:
     """Return valid site-key and origin headers."""
-    return {"x-auritus-site-key": "test-key-123", "origin": "https://example.com"}
+    return {"x-babulus-site-key": "test-key-123", "origin": "https://example.com"}
 
 
 def _create_job(
@@ -89,7 +89,7 @@ def test_create_job_qwen_omitted_voice_resolves_to_ryan(
 def test_create_job_bad_origin(router_resources: dict[str, object]) -> None:
     """Reject a request from an unapproved origin."""
     headers = {
-        "x-auritus-site-key": "test-key-123",
+        "x-babulus-site-key": "test-key-123",
         "origin": "https://wrong.example",
     }
     response = router_resources["handler"].handler(
@@ -98,12 +98,13 @@ def test_create_job_bad_origin(router_resources: dict[str, object]) -> None:
         ),
         None,
     )
-    assert response["statusCode"] == 201
+    assert response["statusCode"] == 403
+    assert router_resources["response_body"](response)["error"] == "origin_not_allowed"
 
 
 def test_create_job_bad_site_key(router_resources: dict[str, object]) -> None:
     """Reject an unknown site key."""
-    headers = {"x-auritus-site-key": "invalid", "origin": "https://example.com"}
+    headers = {"x-babulus-site-key": "invalid", "origin": "https://example.com"}
     response = router_resources["handler"].handler(
         router_resources["event"](
             "POST", "/jobs", body={"text": "Hello"}, headers=headers

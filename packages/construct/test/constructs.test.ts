@@ -5,7 +5,7 @@ import * as iam from "aws-cdk-lib/aws-iam";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import { GpuRenderFleet, SpeechRenderer } from "../src";
 
-const image = () => "example/auritus-worker:1.2.3";
+const image = () => "example/babulus-worker:1.2.3";
 
 function stack(): Stack {
   return new Stack(new App(), "Host", { env: { account: "111122223333", region: "us-east-1" } });
@@ -25,7 +25,7 @@ describe("GpuRenderFleet", () => {
         DesiredvCpus: 0,
         MaxvCpus: 8,
         InstanceTypes: ["g4dn.xlarge"],
-        Tags: { "auritus:renderer": "voice" },
+        Tags: { "babulus:renderer": "voice" },
       }),
     });
     t.resourceCountIs("AWS::Batch::JobQueue", 1);
@@ -50,7 +50,7 @@ describe("GpuRenderFleet", () => {
       Timeout: { AttemptDurationSeconds: 1800 },
       RetryStrategy: { Attempts: 2 },
       ContainerProperties: Match.objectLike({
-        Image: "example/auritus-worker:1.2.3",
+        Image: "example/babulus-worker:1.2.3",
         ResourceRequirements: Match.arrayWith([
           { Type: "GPU", Value: "1" },
           { Type: "VCPU", Value: "2" },
@@ -88,8 +88,8 @@ describe("SpeechRenderer", () => {
     t().hasResourceProperties("AWS::Batch::JobDefinition", {
       ContainerProperties: Match.objectLike({
         Environment: Match.arrayWith([
-          { Name: "AURITUS_MODE", Value: "render" },
-          { Name: "AURITUS_ALLOWED_BACKENDS", Value: "kokoro" },
+          { Name: "BABULUS_MODE", Value: "render" },
+          { Name: "BABULUS_ALLOWED_BACKENDS", Value: "kokoro" },
         ]),
       }),
     });
@@ -120,8 +120,8 @@ describe("SpeechRenderer", () => {
     expect(Object.keys(machines)).toHaveLength(1);
     const definition = JSON.stringify(Object.values(machines)[0]);
     expect(definition).toContain("batch:submitJob.sync");
-    expect(definition).toContain("AURITUS_RENDER_REQUEST");
-    expect(definition).toContain("AURITUS_TTS_BACKEND");
+    expect(definition).toContain("BABULUS_RENDER_REQUEST");
+    expect(definition).toContain("BABULUS_TTS_BACKEND");
     expect(definition).toContain("States.JsonToString");
   });
 
@@ -144,7 +144,7 @@ describe("SpeechRenderer", () => {
         BudgetType: "COST",
         TimeUnit: "DAILY",
         BudgetLimit: { Amount: 10, Unit: "USD" },
-        CostFilters: { TagKeyValue: ["user:auritus:renderer$voice"] },
+        CostFilters: { TagKeyValue: ["user:babulus:renderer$voice"] },
       }),
     });
     t().resourceCountIs("AWS::SNS::Topic", 1);

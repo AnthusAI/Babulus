@@ -1,4 +1,4 @@
-"""Tests for the `auritus job` list/show/delete/regenerate/retry CLI output and UX."""
+"""Tests for the `babulus job` list/show/delete/regenerate/retry CLI output and UX."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 from typer.testing import CliRunner
 
-from babulus_speech.api import AuritusApiError
+from babulus_speech.api import BabulusApiError
 from babulus_speech.cli import app
 
 runner = CliRunner()
@@ -58,7 +58,7 @@ def test_job_list_prints_real_field_values() -> None:
         ],
         "next_token": None,
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list"])
     assert result.exit_code == 0, result.output
     assert "abc123" in result.output
@@ -72,7 +72,7 @@ def test_job_list_with_status_filter() -> None:
     """job list --status pending should pass status to api.list_jobs()."""
     fake_client = MagicMock()
     fake_client.list_jobs.return_value = {"jobs": [], "next_token": None}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list", "--status", "pending"])
     assert result.exit_code == 0, result.output
     fake_client.list_jobs.assert_called_once_with(
@@ -84,7 +84,7 @@ def test_job_list_with_limit() -> None:
     """job list --limit N should pass limit to api.list_jobs()."""
     fake_client = MagicMock()
     fake_client.list_jobs.return_value = {"jobs": [], "next_token": None}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list", "--limit", "10"])
     assert result.exit_code == 0, result.output
     fake_client.list_jobs.assert_called_once_with(
@@ -96,7 +96,7 @@ def test_job_list_empty() -> None:
     """Listing with no jobs should print (no jobs)."""
     fake_client = MagicMock()
     fake_client.list_jobs.return_value = {"jobs": [], "next_token": None}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list"])
     assert result.exit_code == 0, result.output
     assert "(no jobs)" in result.output
@@ -125,7 +125,7 @@ def test_job_show_prints_all_fields() -> None:
         "error_message": None,
         "audio_url": "https://example.com/audio.wav",
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "show", "--hash", "abc123"])
     assert result.exit_code == 0, result.output
     fake_client.get_admin_job.assert_called_once_with("abc123")
@@ -138,7 +138,7 @@ def test_job_delete_with_yes_flag() -> None:
     """job delete --hash ... --yes should delete without prompting."""
     fake_client = MagicMock()
     fake_client.delete_job.return_value = {}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "delete", "--hash", "abc123", "--yes"])
     assert result.exit_code == 0, result.output
     fake_client.delete_job.assert_called_once_with("abc123")
@@ -149,7 +149,7 @@ def test_job_delete_without_yes_prompts_user() -> None:
     """job delete without --yes should prompt user for confirmation."""
     fake_client = MagicMock()
     fake_client.delete_job.return_value = {}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "delete", "--hash", "abc123"], input="y\n")
     assert result.exit_code == 0, result.output
     fake_client.delete_job.assert_called_once_with("abc123")
@@ -159,7 +159,7 @@ def test_job_delete_without_yes_prompts_user() -> None:
 def test_job_delete_without_yes_respects_no_confirmation() -> None:
     """job delete without --yes and user says no should not delete."""
     fake_client = MagicMock()
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "delete", "--hash", "abc123"], input="\n")
     assert result.exit_code == 0, result.output
     fake_client.delete_job.assert_not_called()
@@ -169,7 +169,7 @@ def test_job_regenerate_calls_api() -> None:
     """job regenerate should call client.regenerate_job()."""
     fake_client = MagicMock()
     fake_client.regenerate_job.return_value = {}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "regenerate", "--hash", "abc123"])
     assert result.exit_code == 0, result.output
     fake_client.regenerate_job.assert_called_once_with("abc123")
@@ -179,7 +179,7 @@ def test_job_regenerate_calls_api() -> None:
 def test_job_purge_without_filter_exits_before_calling_api() -> None:
     """job purge with no filter should fail fast client-side."""
     fake_client = MagicMock()
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "purge"])
     assert result.exit_code == 1
     fake_client.bulk_delete_jobs.assert_not_called()
@@ -193,7 +193,7 @@ def test_job_purge_dry_run_by_default_does_not_delete() -> None:
         "deleted": 5,
         "dry_run": True,
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "purge", "--status", "failed"])
     assert result.exit_code == 0, result.output
     fake_client.bulk_delete_jobs.assert_called_once_with(
@@ -210,7 +210,7 @@ def test_job_purge_with_yes_deletes_without_prompt() -> None:
         {"matched": 3, "deleted": 3, "dry_run": True},
         {"matched": 3, "deleted": 3, "dry_run": False},
     ]
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "purge", "--status", "failed", "--yes"])
     assert result.exit_code == 0, result.output
     assert fake_client.bulk_delete_jobs.call_count == 2
@@ -233,7 +233,7 @@ def test_job_retry_calls_api_without_force() -> None:
     """job retry without --force should call client.retry_job(force=False)."""
     fake_client = MagicMock()
     fake_client.retry_job.return_value = {}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "retry", "--hash", "abc123"])
     assert result.exit_code == 0, result.output
     fake_client.retry_job.assert_called_once_with("abc123", force=False)
@@ -244,7 +244,7 @@ def test_job_retry_calls_api_with_force() -> None:
     """job retry --force should call client.retry_job(force=True)."""
     fake_client = MagicMock()
     fake_client.retry_job.return_value = {}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "retry", "--hash", "abc123", "--force"])
     assert result.exit_code == 0, result.output
     fake_client.retry_job.assert_called_once_with("abc123", force=True)
@@ -254,10 +254,10 @@ def test_job_retry_calls_api_with_force() -> None:
 def test_job_list_api_error_prints_to_stderr() -> None:
     """API errors should print to stderr in red and exit 1."""
     fake_client = MagicMock()
-    fake_client.list_jobs.side_effect = AuritusApiError(
+    fake_client.list_jobs.side_effect = BabulusApiError(
         "GET /admin/jobs failed: 401 Unauthorized"
     )
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list"])
     assert result.exit_code == 1
     assert "GET /admin/jobs failed: 401 Unauthorized" in result.output
@@ -267,7 +267,7 @@ def test_job_list_with_next_token() -> None:
     """job list --next-token <token> should pass next_token to api.list_jobs()."""
     fake_client = MagicMock()
     fake_client.list_jobs.return_value = {"jobs": [], "next_token": None}
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list", "--next-token", "cursor_abc123"])
     assert result.exit_code == 0, result.output
     fake_client.list_jobs.assert_called_once_with(
@@ -302,7 +302,7 @@ def test_job_list_prints_next_token_when_available() -> None:
         ],
         "next_token": "cursor_next_page",
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list"])
     assert result.exit_code == 0, result.output
     assert "Next page:" in result.output
@@ -336,7 +336,7 @@ def test_job_list_does_not_print_pagination_when_no_next_token() -> None:
         ],
         "next_token": None,
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "list"])
     assert result.exit_code == 0, result.output
     assert "Next page:" not in result.output

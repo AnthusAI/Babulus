@@ -44,9 +44,9 @@ def _short_wav() -> bytes:
 
 
 def _unset_voices_env(context) -> None:
-    previous = os.environ.pop("AURITUS_VOICES", None)
+    previous = os.environ.pop("BABULUS_VOICES", None)
     if previous is not None:
-        context.add_cleanup(os.environ.__setitem__, "AURITUS_VOICES", previous)
+        context.add_cleanup(os.environ.__setitem__, "BABULUS_VOICES", previous)
 
 
 @given("the cloning speech models are stubbed")
@@ -91,7 +91,7 @@ def _assert_voice_not_found(context, voice: str):
 def step_voice_not_found_no_folder(context, voice: str) -> None:
     error = _assert_voice_not_found(context, voice)
     assert error.directory is None, error.directory
-    assert "AURITUS_VOICES" in str(error), str(error)
+    assert "BABULUS_VOICES" in str(error), str(error)
 
 
 @then('a VoiceNotFound error names "{voice}" and that voices folder')
@@ -119,7 +119,7 @@ def step_spoke_with_stock_voice(context) -> None:
     assert context.spoken_references == [None], context.spoken_references
 
 
-@given('the Auritus API has a "{backend}" job for voice "{voice}"')
+@given('the Babulus API has a "{backend}" job for voice "{voice}"')
 def step_api_has_job(context, backend: str, voice: str) -> None:
     context.worker_requests = []
     job = {
@@ -138,7 +138,7 @@ def step_api_has_job(context, backend: str, voice: str) -> None:
             return httpx.Response(200, json=body, request=request)
         if url.endswith("/presign-upload"):
             body = {
-                "upload_url": "https://uploads.auritus.test/audio.wav",
+                "upload_url": "https://uploads.babulus.test/audio.wav",
                 "audio_key": "audio/job.wav",
             }
             return httpx.Response(200, json=body, request=request)

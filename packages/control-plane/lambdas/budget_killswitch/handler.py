@@ -1,4 +1,4 @@
-"""Disable the Auritus Batch job queue when AWS Budgets fires."""
+"""Disable the Babulus Batch job queue when AWS Budgets fires."""
 
 from __future__ import annotations
 

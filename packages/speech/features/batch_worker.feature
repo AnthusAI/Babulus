@@ -8,7 +8,7 @@ Feature: The AWS Batch fallback worker
     starting. Finishing a job revokes its worker token, so redeeming it
     returns 404; the Batch worker has nothing left to do.
 
-    Given the Auritus API reports the worker token for the job as not found
+    Given the Babulus API reports the worker token for the job as not found
     When the Batch worker starts for that job
     Then the Batch worker exits successfully without claiming the job
 
@@ -17,7 +17,7 @@ Feature: The AWS Batch fallback worker
     raises BackendUnavailable instead of producing audio, and the Batch
     worker must release the job as failed rather than leave it claimed.
 
-    Given the Auritus API has a "fish" job for voice "default"
+    Given the Babulus API has a "fish" job for voice "default"
     And this machine is not Apple Silicon
     And the speech model libraries are not installed
     When the Batch worker starts for that job

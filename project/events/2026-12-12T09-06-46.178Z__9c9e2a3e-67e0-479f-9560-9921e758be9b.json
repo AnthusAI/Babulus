@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "9c9e2a3e-67e0-479f-9560-9921e758be9b",
+  "issue_id": "babulus-922bb690-64aa-4b2c-8d71-f213d1b00b73",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:46.178Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Video worker image and Batch runner video branch",
+    "description": "Build a CPU worker image with Node, Chromium, ffmpeg and the render scripts, and add a video branch to the Batch runner.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

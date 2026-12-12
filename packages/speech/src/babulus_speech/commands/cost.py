@@ -1,4 +1,4 @@
-"""auritus cost command for viewing estimated and observed costs."""
+"""babulus cost command for viewing estimated and observed costs."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from datetime import datetime
 
 import typer
 
-from babulus_speech.api import AuritusApiError, AuritusClient
+from babulus_speech.api import BabulusApiError, BabulusClient
 
 app = typer.Typer(help="View estimated job costs and local-worker savings.")
 
@@ -28,18 +28,16 @@ def cost_summary(
     to: str | None = typer.Option(
         None, "--to", help="End date (YYYY-MM-DD), inclusive."
     ),
-    daily: bool = typer.Option(
-        False, "--daily", help="Print one row per day.", flag_value=True
-    ),
+    daily: bool = typer.Option(False, "--daily", help="Print one row per day."),
 ) -> None:
     """View cost summary and optional daily breakdown."""
     if ctx.invoked_subcommand is not None:
         return
 
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         result = client.get_costs(site_id=site, from_date=from_, to_date=to)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
 
