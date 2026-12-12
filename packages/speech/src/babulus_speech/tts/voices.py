@@ -2,7 +2,7 @@
 
 A reference voice is ``<id>.wav`` (or another audio format) plus the
 ``<id>.txt`` transcript of what it says, in one folder the caller names: the
-``voices_dir`` argument, or else the ``AURITUS_VOICES`` environment variable.
+``voices_dir`` argument, or else the ``BABULUS_VOICES`` environment variable.
 Nothing else is searched, and there are no aliases, so which recording a
 voice id means is always visible from the folder itself.
 
@@ -65,7 +65,7 @@ class VoiceNotFound(ValueError):
         if directory is None:
             where = (
                 "no voices folder is configured "
-                "(pass voices_dir or set AURITUS_VOICES)"
+                "(pass voices_dir or set BABULUS_VOICES)"
             )
         elif not directory.is_dir():
             where = f"the voices folder {directory} does not exist"
@@ -86,11 +86,11 @@ def voices_directory(voices_dir: str | Path | None = None) -> Path | None:
     """The folder reference voices come from.
 
     :param voices_dir: Folder named by the caller.
-    :returns: ``voices_dir``, else ``$AURITUS_VOICES``, else None (no voices).
+    :returns: ``voices_dir``, else ``$BABULUS_VOICES``, else None (no voices).
     """
     if voices_dir:
         return Path(voices_dir)
-    env = os.environ.get("AURITUS_VOICES", "").strip()
+    env = os.environ.get("BABULUS_VOICES", "").strip()
     return Path(env) if env else None
 
 

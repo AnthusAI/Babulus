@@ -1,0 +1,30 @@
+{
+  "id": "babulus-5bff0356-c66d-4b57-8cbd-709189406643",
+  "title": "One render path: studio creates video jobs through the jobs API",
+  "description": "The studio creates video jobs through the jobs API and shows their status. RenderRun either points at the job or is retired.",
+  "type": "task",
+  "status": "backlog",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "babulus-953db20f-9834-4157-b64a-e54b899cc6ab",
+      "type": "blocked-by"
+    }
+  ],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:45.877426Z",
+  "updated_at": "2026-12-12T09:06:47.002891Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

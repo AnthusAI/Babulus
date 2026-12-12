@@ -13,16 +13,16 @@ from typing import Any
 from babulus_speech.tts.base import BackendUnavailable, TTSBackend
 from babulus_speech.tts.voices import reject_named_voice
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_PAUSE_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_PAUSE_MARKER,
     DEFAULT_PAUSE_SILENCE_SECONDS,
     split_on_breaks,
     split_on_pauses,
 )
 
 __all__ = [
-    "AURITUS_BREAK_MARKER",
-    "AURITUS_PAUSE_MARKER",
+    "BABULUS_BREAK_MARKER",
+    "BABULUS_PAUSE_MARKER",
     "HiggsBackend",
     "resolve_higgs_voice",
     "split_on_breaks",
@@ -33,7 +33,7 @@ HIGGS_DEFAULT_VOICE = "default"
 HIGGS_MLX_MODEL = "bosonai/higgs-audio-v3-tts-4b"
 HIGGS_TORCH_MODEL = "multimodalart/higgs-audio-v3-tts-4b-transformers"
 
-# How long a real silence gap is between AURITUS_BREAK_MARKER-delimited
+# How long a real silence gap is between BABULUS_BREAK_MARKER-delimited
 # blocks for this specific backend/voice. The marker itself and how it's
 # split live in tts.breaks, shared by every backend -- only the gap length
 # is a per-backend tuning choice.

@@ -1,0 +1,30 @@
+{
+  "id": "babulus-7fa6ce20-7495-4952-97c5-0f09d9b6ed9c",
+  "title": "Retire the AuritusBackend stack after 14 quiet days",
+  "description": "Wait until the aurit.us redirect has been live for 14 days with zero API calls reaching the AuritusBackend stack. Then retire the stack and the resources it retained: the bucket, the tables, the ECR repository and the Google OAuth secret.\n\nNeeds Ryan's approval before anything is deleted.\n\nOpen questions for Ryan\n- Approve retiring AuritusBackend and its retained bucket, tables, ECR repo and Google OAuth secret once the 14 quiet days have passed?",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "babulus-2740e6e0-4810-4c30-9545-af85f12d78f6",
+      "type": "blocked-by"
+    }
+  ],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:43.024037Z",
+  "updated_at": "2026-12-12T09:06:43.088691Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

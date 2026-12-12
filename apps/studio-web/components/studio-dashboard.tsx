@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOrgs } from "@/lib/use-org-data";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,7 +16,11 @@ export function StudioDashboard() {
       {/* Header */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center px-4 py-0.5 border-b bg-card">
         <div className="text-sm font-medium font-heading text-muted-foreground">Babulus</div>
-        <div></div>
+        <nav aria-label="Areas" className="flex items-center justify-center">
+          <Link href="/narration" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+            Narration
+          </Link>
+        </nav>
         <UserNav />
       </div>
 

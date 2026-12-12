@@ -1,6 +1,7 @@
 import { defineAuth, secret } from "@aws-amplify/backend";
 import type { Stack } from "aws-cdk-lib";
 import { CfnUserPool, CfnUserPoolClient, CfnUserPoolIdentityProvider } from "aws-cdk-lib/aws-cognito";
+import { OPERATORS_GROUP } from "./published-parameters.js";
 import { resolveAuthRedirectUrls } from "./redirect-urls.js";
 
 /**
@@ -10,9 +11,14 @@ import { resolveAuthRedirectUrls } from "./redirect-urls.js";
  * replaces a user pool when those change. The password path is closed by `restrictToGoogleSignIn` instead, which only
  * edits properties that update in place. The Google client id and secret are Amplify secrets (`GOOGLE_CLIENT_ID`,
  * `GOOGLE_CLIENT_SECRET`), set per branch and for the sandbox.
+ *
+ * The pool also has an `operators` group. It is created empty: only a person with AWS access adds anyone to it
+ * (`infra/control-plane-deploy/add-operator.sh`). The narration API takes this pool's access tokens as its one sign-in
+ * and treats members of the group as operators.
  */
 export function defineStudioAuth(redirectUrls: readonly string[] = resolveAuthRedirectUrls()) {
   return defineAuth({
+    groups: [OPERATORS_GROUP],
     loginWith: {
       email: true,
       externalProviders: {

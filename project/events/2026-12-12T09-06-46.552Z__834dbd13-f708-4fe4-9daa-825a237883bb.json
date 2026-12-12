@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "834dbd13-f708-4fe4-9daa-825a237883bb",
+  "issue_id": "babulus-e0f784b3-a9e6-476d-a67a-86b65d1143de",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:46.552Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Limits for video: longer Batch timeout, longer claim, multipart upload",
+    "description": "Video needs longer limits than speech: a longer Batch timeout (default 30 minutes, maximum 2 hours), a longer claim, and multipart upload for large MP4 files.\n\nOpen questions for Ryan\n- How long should the local worker get before the cloud takes a video job?",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Auritus GPU worker image
+# Babulus GPU worker image
 
 Container entrypoint for the AWS Batch fallback path. A Step Functions workflow
 submits one job per content hash after the local-worker claim window expires.
@@ -19,10 +19,10 @@ The runner reads (aliases in parentheses for CDK / Step Functions):
 
 | Variable | Purpose |
 | --- | --- |
-| `API_URL` (`AURITUS_API_ENDPOINT`) | Auritus HTTP API base URL |
-| `JOB_HASH` (`AURITUS_CONTENT_HASH`) | Job content hash |
-| `JOB_TOKEN` (`AURITUS_JOB_TOKEN`) | Single-job bearer token |
-| `TTS_BACKEND` (`AURITUS_TTS_BACKEND`) | Default backend if the job row omits one |
+| `API_URL` (`BABULUS_API_ENDPOINT`) | Babulus HTTP API base URL |
+| `JOB_HASH` (`BABULUS_CONTENT_HASH`) | Job content hash |
+| `JOB_TOKEN` (`BABULUS_JOB_TOKEN`) | Single-job bearer token |
+| `TTS_BACKEND` (`BABULUS_TTS_BACKEND`) | Default backend if the job row omits one |
 
 Optional: `AWS_BATCH_JOB_ID` (used in the claim owner id).
 
@@ -37,7 +37,7 @@ Optional: `AWS_BATCH_JOB_ID` (used in the claim owner id).
 ## Build
 
 ```bash
-docker build -t auritus-worker:latest -f packages/worker-image/Dockerfile .
+docker build -t babulus-worker:latest -f packages/worker-image/Dockerfile .
 ```
 
 ## Layout

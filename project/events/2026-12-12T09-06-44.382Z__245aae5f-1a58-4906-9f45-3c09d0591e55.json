@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "245aae5f-1a58-4906-9f45-3c09d0591e55",
+  "issue_id": "babulus-c380f7a1-6597-4063-8d67-faadd9d8c26f",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:44.382Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Narration area in apps/studio-web (sites, narrations, operations); delete apps/console",
+    "description": "Add a narration area to apps/studio-web.\n- Sites are owned by an organization (orgId).\n- Site page: site key, embed snippet, allowed origins, voice, and the cloud switch.\n- Narrations list with a player and a Regenerate button.\n- Operator-only Operations page: Workers, Costs and the queue switch.\n- Voice is a dropdown from a fixed config list, with Kokoro af_heart as the default.\nMove the console screens and lib/api.ts over, then delete apps/console.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

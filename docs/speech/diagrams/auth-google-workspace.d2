@@ -56,7 +56,7 @@ google: {
 }
 
 cli: {
-  label: "Auritus CLI and\nWeb Console SSO"
+  label: "Babulus CLI and\nWeb Console SSO"
   shape: hexagon
 }
 
@@ -87,7 +87,7 @@ iam: {
 
 operator -> google: "sign in once\nwith your Google account" {style.bold: true}
 google -> aws.pool: "OIDC authorization code"
-operator -> cli: "auritus login --sso google"
+operator -> cli: "babulus login --sso google"
 cli -> aws.pool: "OAuth code exchange"
 aws.pool -> aws.tokens: "issues"
 aws.tokens -> aws.api: "Authorization: Bearer" {style.bold: true}

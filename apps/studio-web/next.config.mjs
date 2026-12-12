@@ -10,6 +10,16 @@ const nextConfig = {
   transpilePackages: ["@babulus/renderer", "@babulus/shared", "@videoml/player", "@videoml/stdlib"],
   output: "standalone",
   // Amplify ignores host redirect rules for server-rendered apps, so the old address redirects here.
+  // The embed script is rebuilt on every deploy, so the unversioned path is cached briefly.
+  // A breaking change ships under a new major path (/embed/v2/...), never under v1.
+  async headers() {
+    return [
+      {
+        source: "/embed/v1/babulus.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, s-maxage=300" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

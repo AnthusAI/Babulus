@@ -27,7 +27,7 @@ def _operator_headers() -> dict[str, str]:
 
 def _site_headers() -> dict[str, str]:
     """Return valid site-key headers (non-operator)."""
-    return {"x-auritus-site-key": "test-key-management"}
+    return {"x-babulus-site-key": "test-key-management"}
 
 
 def _ensure_handler_loaded(context) -> None:

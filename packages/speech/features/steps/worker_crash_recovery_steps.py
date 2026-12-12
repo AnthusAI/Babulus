@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 from behave import given, then, when
 
-from babulus_speech.api import AuritusApiError
+from babulus_speech.api import BabulusApiError
 from babulus_speech.worker import daemon
 
 _CONTENT_HASH = "worker-crash-hash-001"
@@ -65,7 +65,7 @@ def step_run_worker_once(context) -> None:
     context.worker_crashed = False
     with (
         patch.object(daemon, "load_config", return_value=mock_config),
-        patch.object(daemon, "AuritusClient", return_value=context.mock_client),
+        patch.object(daemon, "BabulusClient", return_value=context.mock_client),
         patch.object(daemon, "get_backend", return_value=context.mock_backend),
         patch.object(daemon.httpx, "put", return_value=mock_put_response),
     ):
@@ -123,7 +123,7 @@ def step_backend_slow(context) -> None:
 
 @given("the API refuses the claim renewal because the claim was lost")
 def step_renewal_refused(context) -> None:
-    context.mock_client.renew_claim.side_effect = AuritusApiError(
+    context.mock_client.renew_claim.side_effect = BabulusApiError(
         "PUT claim failed: 409 claim_lost", status_code=409
     )
 

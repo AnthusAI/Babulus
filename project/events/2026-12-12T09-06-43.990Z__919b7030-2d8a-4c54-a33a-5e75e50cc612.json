@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "919b7030-2d8a-4c54-a33a-5e75e50cc612",
+  "issue_id": "babulus-c1a6df87-1efb-438f-8124-b391704357c8",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:43.990Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Narration API: permanent audio links, origin check, babul.us sign-in tokens",
+    "description": "Three changes to the narration API.\n1. Permanent audio links served through the existing CloudFront distribution, keyed by content hash.\n2. Check allowed_origins against the Origin header on the public job calls (today allowed_origins is stored but never enforced).\n3. Accept babul.us user-pool tokens through API Gateway's JWT authorizer, and remove the control plane's own user pool.\n\nNote: the plan recommended one sign-in across babul.us and the control plane, and Ryan said the recommendations mostly make sense. This is not marked as decided.\n\nOpen questions for Ryan\n- Confirm one sign-in (babul.us user pool tokens accepted by the control plane, control plane's own user pool removed)?",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

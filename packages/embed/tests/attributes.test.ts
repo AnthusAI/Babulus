@@ -11,39 +11,22 @@ function element(markup: string): Element {
   return dom.window.document.body.firstElementChild as Element;
 }
 
-describe("data attribute aliases", () => {
-  it("reads the legacy spelling", () => {
-    expect(
-      readDataAttribute(element(`<p data-auritus-voice="a"></p>`), "voice"),
-    ).toBe("a");
-  });
-
-  it("reads the current spelling", () => {
+describe("data attributes", () => {
+  it("reads an input attribute", () => {
     expect(
       readDataAttribute(element(`<p data-babulus-voice="b"></p>`), "voice"),
     ).toBe("b");
+    expect(readDataAttribute(element(`<p></p>`), "voice")).toBeNull();
   });
 
-  it("prefers the current spelling when both are present", () => {
-    const both = element(
-      `<p data-auritus-voice="old" data-babulus-voice="new"></p>`,
-    );
-    expect(readDataAttribute(both, "voice")).toBe("new");
-  });
-
-  it("detects presence under either spelling", () => {
+  it("detects presence", () => {
     expect(
       hasDataAttribute(element(`<p data-babulus-break></p>`), "break"),
-    ).toBe(true);
-    expect(
-      hasDataAttribute(element(`<p data-auritus-break></p>`), "break"),
     ).toBe(true);
     expect(hasDataAttribute(element(`<p></p>`), "break")).toBe(false);
   });
 
-  it("builds a selector for both spellings", () => {
-    expect(dataAttributeSelector("ignore")).toBe(
-      "[data-babulus-ignore],[data-auritus-ignore]",
-    );
+  it("builds a selector", () => {
+    expect(dataAttributeSelector("ignore")).toBe("[data-babulus-ignore]");
   });
 });

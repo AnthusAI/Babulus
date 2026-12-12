@@ -1,0 +1,25 @@
+{
+  "id": "babulus-844c0068-f7f7-47f4-99fc-4c6ab5e8decf",
+  "title": "Bring over what aurit.us has that babul.us lacks",
+  "description": "aurit.us has some content that babul.us does not: product and pricing copy (web/offers.json), the privacy page and llms.txt. Port the pieces Ryan wants to babul.us before aurit.us is redirected.\n\nOpen questions for Ryan\n- Which of these pages and which copy should babul.us keep: the offers and pricing copy, the privacy page, llms.txt?",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:42.632857Z",
+  "updated_at": "2026-12-12T09:06:42.632926Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

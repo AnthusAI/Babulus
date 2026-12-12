@@ -1,4 +1,4 @@
-"""auritus config command."""
+"""babulus config command."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import typer
 
 from babulus_speech.config import load_config, save_config
 
-app = typer.Typer(help="Show or edit Auritus config (global or ./.auritus/config).")
+app = typer.Typer(help="Show or edit Babulus config (global or ./.babulus/config).")
 
 
 @app.command("show")

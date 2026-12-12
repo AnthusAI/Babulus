@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "4f589c5c-0ac5-489b-ac90-481e18cd8426",
+  "issue_id": "babulus-37246288-ed41-4829-a547-c9ce3d4f8d73",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:43.338Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Auritus leftovers",
+    "description": "Plan: https://claude.ai/artifact/T1D6nQALGriczDk4pQfBGT\n\nWork that is already moving to finish the Auritus cleanup outside the Babulus deploys: the code rename, the anth.us site, and the Korporus footer.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

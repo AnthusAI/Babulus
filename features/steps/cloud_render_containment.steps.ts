@@ -128,17 +128,22 @@ Then("the CLI sign-in broker has no render worker and no container or batch comp
 // `AdminCreateUser` is the call that makes a worker user; the pool setting `allowAdminCreateUserOnly` (closing self
 // sign-up) is not, so `Only` is excluded. A worker user or password is rejected everywhere. The one custom resource the
 // backend may have is the generated cookie sealing parameter, so custom resources and SSM string parameters are
-// rejected everywhere except in `session-secret/`.
+// rejected everywhere except in `session-secret/`. The one other module that may write a plain SSM string parameter is
+// `auth/published-parameters.ts`, which publishes the public pool and app client ids the narration API trusts; it may
+// not make a custom resource.
 const WORKER_CREDENTIAL_PATTERN = /AdminCreateUser(?!Only)|WORKER_PASSWORD|WORKER_EMAIL/;
 const INFRA_PATTERN = /CustomResource|custom-resources|StringParameter/;
+const CUSTOM_RESOURCE_PATTERN = /CustomResource|custom-resources/;
 const SEALING_FOLDER = "session-secret/";
+const PUBLISHED_PARAMETERS_FILE = "auth/published-parameters.ts";
 
 const credentialViolations = (): string[] =>
   Object.entries(files).flatMap(([file, text]) => {
     const code = withoutComments(text);
     const found: string[] = [];
     if (WORKER_CREDENTIAL_PATTERN.test(code)) found.push(`${file}: worker user or password`);
-    if (!file.startsWith(SEALING_FOLDER) && INFRA_PATTERN.test(code)) found.push(`${file}: custom resource or parameter`);
+    const pattern = file === PUBLISHED_PARAMETERS_FILE ? CUSTOM_RESOURCE_PATTERN : INFRA_PATTERN;
+    if (!file.startsWith(SEALING_FOLDER) && pattern.test(code)) found.push(`${file}: custom resource or parameter`);
     return found;
   });
 
@@ -154,6 +159,14 @@ Given("a backend definition that creates a worker user, a custom resource and a 
       "const email = process.env.WORKER_EMAIL;",
     ].join("\n"),
   };
+});
+
+Given("a backend definition whose published parameters module also makes a custom resource", () => {
+  files = { "auth/published-parameters.ts": "new StringParameter(stack, 'Id', {}); new CustomResource(stack, 'X', {});" };
+});
+
+Given("a backend definition that only publishes the user pool id as a parameter", () => {
+  files = { "auth/published-parameters.ts": "new StringParameter(stack, 'Id', { parameterName: '/babulus/studio/main/auth/user-pool-id' });" };
 });
 
 Given("a backend definition that only closes self sign-up on the user pool", () => {

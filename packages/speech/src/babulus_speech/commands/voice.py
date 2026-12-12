@@ -17,9 +17,9 @@ import httpx
 import typer
 
 from babulus_speech.api import (
-    AuritusApiError,
-    AuritusClient,
-    AuritusSessionExpiredError,
+    BabulusApiError,
+    BabulusClient,
+    BabulusSessionExpiredError,
 )
 from babulus_speech.cli_output import fail, succeed
 from babulus_speech.tts.voices import (
@@ -31,7 +31,7 @@ from babulus_speech.tts.voices import (
 app = typer.Typer(help="Publish cloned voices for every worker to use.")
 
 
-def _put_object(client: AuritusClient, data: bytes) -> str:
+def _put_object(client: BabulusClient, data: bytes) -> str:
     """Upload bytes to the content store (once) and return their SHA-256."""
     digest = hashlib.sha256(data).hexdigest()
     ticket = client.store_upload_url(digest)
@@ -58,7 +58,7 @@ def publish(
             f"Voice {name!r} has no reference recording"
             + (f" in {folder}." if folder else " (no voices folder given)."),
             f"Put {name}.wav and {name}.txt in a folder and pass --voices-dir "
-            "<folder> (or set AURITUS_VOICES).",
+            "<folder> (or set BABULUS_VOICES).",
             json_output=json_output,
         )
     transcript = resolve_reference_text(name, voices_dir)
@@ -69,7 +69,7 @@ def publish(
             json_output=json_output,
         )
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         files = {
             f"{name}{recording.suffix.lower()}": _put_object(
                 client, recording.read_bytes()
@@ -85,9 +85,9 @@ def publish(
         # names is in the store.
         manifest_sha = _put_object(client, manifest)
         client.publish_voice(name, manifest_sha)
-    except AuritusSessionExpiredError as exc:
+    except BabulusSessionExpiredError as exc:
         fail(str(exc), "Run `babulus login`.", json_output=json_output)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         fail(
             str(exc),
             "Run the publish again; uploads that finished are not repeated.",

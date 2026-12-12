@@ -135,7 +135,7 @@ def _role(context, key: str) -> dict:
 
 
 def _statement_actions(statement: dict) -> list[str]:
-    return _as_list(statement["Action"])
+    return _as_list(statement.get("Action", []))
 
 
 def _statements_with_action(statements: list[dict], action: str) -> list[dict]:
@@ -381,11 +381,17 @@ def step_boundary_denies(context, action: str) -> None:
 
 
 @then(
-    "the permissions boundary explicitly denies every action on the protected user pools"
+    "the permissions boundary denies every action on the protected user pools except looking up users"
 )
 def step_boundary_denies_protected_pool(context) -> None:
-    denials = _statements_with_action(_boundary_denials(context), "*")
-    assert any(d["Resource"] == {"Ref": "ProtectedUserPoolArns"} for d in denials)
+    denials = [
+        d
+        for d in _boundary_denials(context)
+        if d.get("Resource") == {"Ref": "ProtectedUserPoolArns"}
+    ]
+    assert denials
+    assert all("Action" not in d for d in denials), denials
+    assert [d["NotAction"] for d in denials] == ["cognito-idp:ListUsers"], denials
 
 
 @then("the template text contains no twelve digit account id and no email address")

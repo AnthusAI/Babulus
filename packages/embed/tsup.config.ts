@@ -3,7 +3,7 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: { embed: "src/index.ts" },
   format: ["iife", "esm"],
-  globalName: "Auritus",
+  globalName: "Babulus",
   outDir: "dist",
   clean: true,
   dts: true,

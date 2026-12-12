@@ -4,17 +4,17 @@ import {
   readDataAttribute,
 } from "../attributes.js";
 import {
-  AURITUS_BREAK_MARKER,
-  AURITUS_PAUSE_MARKER,
-  AURITUS_VOICE_RESET_MARKER,
+  BABULUS_BREAK_MARKER,
+  BABULUS_PAUSE_MARKER,
+  BABULUS_VOICE_RESET_MARKER,
   formatVoiceMarker,
   normalizeText,
 } from "./hash.js";
 
 export {
-  AURITUS_BREAK_MARKER,
-  AURITUS_PAUSE_MARKER,
-  AURITUS_VOICE_RESET_MARKER,
+  BABULUS_BREAK_MARKER,
+  BABULUS_PAUSE_MARKER,
+  BABULUS_VOICE_RESET_MARKER,
   formatVoiceMarker,
   normalizeText,
   computeContentHash,
@@ -28,7 +28,7 @@ const BUILTIN_IGNORE_SELECTOR = dataAttributeSelector("ignore");
  * with no markup changes required on the host page. A heading read flush
  * against the paragraph that follows it (or one paragraph flush against
  * the next) reads as a run-on; ordinary semantic HTML already marks these
- * boundaries, so the generator can insert the same data-auritus-break
+ * boundaries, so the generator can insert the same data-babulus-break
  * behavior authors would otherwise have to add by hand to every element.
  */
 const AUTO_BREAK_TAGS = new Set([
@@ -62,12 +62,12 @@ function resolveRoot(root?: string | Element): Element {
   if (typeof root === "string" && root.length > 0) {
     const el = document.querySelector(root);
     if (!el) {
-      throw new Error(`Auritus generator: root not found: ${root}`);
+      throw new Error(`Babulus generator: root not found: ${root}`);
     }
     return el;
   }
   if (!document.body) {
-    throw new Error("Auritus generator: document.body is not available");
+    throw new Error("Babulus generator: document.body is not available");
   }
   return document.body;
 }
@@ -114,17 +114,17 @@ function walkNode(
     if (pronounce !== null) {
       parts.push(pronounce);
       if (hasVoice) {
-        parts.push(AURITUS_VOICE_RESET_MARKER);
+        parts.push(BABULUS_VOICE_RESET_MARKER);
       }
       return;
     }
 
     if (hasDataAttribute(el, "break")) {
-      parts.push(AURITUS_BREAK_MARKER);
+      parts.push(BABULUS_BREAK_MARKER);
     }
 
     if (hasDataAttribute(el, "pause")) {
-      parts.push(AURITUS_PAUSE_MARKER);
+      parts.push(BABULUS_PAUSE_MARKER);
     }
 
     for (const child of el.childNodes) {
@@ -132,14 +132,14 @@ function walkNode(
     }
 
     if (hasVoice) {
-      parts.push(AURITUS_VOICE_RESET_MARKER);
+      parts.push(BABULUS_VOICE_RESET_MARKER);
     }
 
     if (
       AUTO_BREAK_TAGS.has(tag) &&
-      parts[parts.length - 1] !== AURITUS_BREAK_MARKER
+      parts[parts.length - 1] !== BABULUS_BREAK_MARKER
     ) {
-      parts.push(AURITUS_BREAK_MARKER);
+      parts.push(BABULUS_BREAK_MARKER);
     }
     return;
   }

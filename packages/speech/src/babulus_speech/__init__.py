@@ -1,4 +1,4 @@
-"""Auritus: just-in-time text-to-speech, and an embeddable speech library.
+"""Babulus: just-in-time text-to-speech, and an embeddable speech library.
 
 The library surface is re-exported here; see :mod:`babulus_speech.speech`.
 """

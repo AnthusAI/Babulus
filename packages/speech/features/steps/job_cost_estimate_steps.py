@@ -198,7 +198,7 @@ def step_local_job_marked_done(context) -> None:
         "PUT",
         f"/jobs/{context.cost_job_hash}/done",
         body={"audio_key": f"audio/{context.cost_job_hash}.wav"},
-        headers={"x-auritus-job-token": "test-token-cost-estimate"},
+        headers={"x-babulus-job-token": "test-token-cost-estimate"},
         path_parameters={"hash": context.cost_job_hash},
     )
     context.response = context.handler_module.handler(event, None)
@@ -224,7 +224,7 @@ def step_local_job_marked_failed(context) -> None:
         "PUT",
         f"/jobs/{context.cost_job_hash}/failed",
         body={"reason": "synthesis_error", "owner": "local:test-worker"},
-        headers={"x-auritus-job-token": "test-token-cost-estimate"},
+        headers={"x-babulus-job-token": "test-token-cost-estimate"},
         path_parameters={"hash": context.cost_job_hash},
     )
     context.response = context.handler_module.handler(event, None)

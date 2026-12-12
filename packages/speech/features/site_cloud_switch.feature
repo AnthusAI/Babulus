@@ -4,7 +4,7 @@ Feature: An operator switches the cloud fallback on or off for each site
   for the site and named the Prospectus Account that pays for it. Until then a
   site is cloud off with no Account, and the fallback gate refuses it. The
   operator-only PATCH /sites/{id} route changes both, and GET /sites reports
-  them so the console can show and edit them. Turning cloud on without a valid
+  them so the Narration area can show and edit them. Turning cloud on without a valid
   Account UUID is refused, because the gate would refuse that site anyway and
   the operator should hear about it now. Turning cloud off needs no Account.
 

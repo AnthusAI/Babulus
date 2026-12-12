@@ -59,7 +59,7 @@ Feature: The control plane deploys through narrowed roles that cannot act outsid
     And the permissions boundary explicitly denies "iam:*"
     And the permissions boundary explicitly denies "organizations:*"
     And the permissions boundary explicitly denies "account:*"
-    And the permissions boundary explicitly denies every action on the protected user pools
+    And the permissions boundary denies every action on the protected user pools except looking up users
     And the execution role explicitly denies every CloudFront action on the protected distribution
 
   Scenario: Lambda layers are named under the stack prefix and the execution role reaches only those

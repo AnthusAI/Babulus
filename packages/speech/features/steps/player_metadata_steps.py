@@ -13,14 +13,14 @@ class _Script:
         return self._attrs.get(name)
 
 
-@given('an embed script with data-auritus-name "{name}"')
+@given('an embed script with data-babulus-name "{name}"')
 def step_script_name(context, name: str) -> None:
-    context.script_attrs = {"data-auritus-name": name}
+    context.script_attrs = {"data-babulus-name": name}
 
 
-@given('data-auritus-byline "{byline}"')
+@given('data-babulus-byline "{byline}"')
 def step_script_byline(context, byline: str) -> None:
-    context.script_attrs["data-auritus-byline"] = byline
+    context.script_attrs["data-babulus-byline"] = byline
 
 
 @given("an embed script without name or byline attributes")
@@ -42,11 +42,11 @@ def step_hostname(context, hostname: str) -> None:
 def step_read_metadata(context) -> None:
     script = _Script(context.script_attrs)
 
-    name = (script.getAttribute("data-auritus-name") or "").strip()
+    name = (script.getAttribute("data-babulus-name") or "").strip()
     if not name:
         name = (context.document_title or "").strip()
 
-    byline = (script.getAttribute("data-auritus-byline") or "").strip()
+    byline = (script.getAttribute("data-babulus-byline") or "").strip()
     if not byline:
         byline = context.hostname or ""
 

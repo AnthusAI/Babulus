@@ -1,0 +1,25 @@
+{
+  "id": "babulus-fdf8e055-f8d6-40a2-affb-9de713272fef",
+  "title": "Delete the legacy Babulus Amplify app in the legacy account",
+  "description": "Delete the old Babulus Amplify app in the legacy account. Its auto-build has been off since Oct 20.\n\nNeeds Ryan's approval before deleting.\n\nOpen questions for Ryan\n- Approve deleting the legacy Babulus Amplify app?",
+  "type": "task",
+  "status": "open",
+  "priority": 3,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:43.252412Z",
+  "updated_at": "2026-12-12T09:06:43.252444Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

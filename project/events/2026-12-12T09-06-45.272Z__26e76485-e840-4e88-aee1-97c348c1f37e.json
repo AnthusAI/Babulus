@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "26e76485-e840-4e88-aee1-97c348c1f37e",
+  "issue_id": "babulus-d3de2d4f-4cbb-4eb4-81e2-b19324c9ba66",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:45.272Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Narrate on first visit, then on publish through a Papyrus site setting",
+    "description": "First, narrate a story the first time someone visits it. Later, narrate on publish, driven by a Papyrus site setting.\n\nThe Papyrus side is the Papyrus session's work. Nothing in the Papyrus repository is in scope for this task.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

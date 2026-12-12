@@ -41,6 +41,35 @@ Feature: Studio sign-in is Google only, through Prospectus Accounts
       And the Prospectus client's only identity provider is "Google"
       And the Prospectus client's callback paths all end in "/api/auth/prospectus/callback"
 
+  Rule: One sign-in: the narration API takes this pool's tokens
+
+    The narration API (the control plane stack) owns no user pool. It trusts this one, reading its id and the app client
+    ids from SSM parameters this backend writes, and treats members of the operators group as operators. The command
+    signs in on the web app client, which is a public client with no secret.
+
+    Scenario: The pool has an operators group that starts empty
+      Given the Studio auth stack is synthesized for the "main" branch
+      Then the user pool has a group named "operators"
+      And nothing in the stack adds anyone to the operators group
+
+    Scenario: The pool id and the web client id are published for the narration API
+      Given the Studio auth stack is synthesized for the "main" branch
+      Then the stack writes the SSM parameter "/babulus/studio/main/auth/user-pool-id" holding the user pool's id
+      And the stack writes the SSM parameter "/babulus/studio/main/auth/client-ids" holding only the web client's id
+
+    Scenario: The Prospectus server client is not one the narration API accepts
+      Given the Studio auth stack is synthesized for the "main" branch
+      Then the published client ids do not include the Prospectus client
+
+    Scenario: The web client the command signs in on has no secret and uses the code flow
+      Given the Studio auth stack is synthesized for the "main" branch
+      Then the web client has no secret
+      And the web client uses only the authorization code flow
+
+    Scenario: Other branches publish parameters of their own
+      Given the Studio auth stack is synthesized for the "develop" branch
+      Then the stack writes the SSM parameter "/babulus/studio/develop/auth/user-pool-id" holding the user pool's id
+
   Rule: The hosted UI prefix follows the deployment
 
     Scenario Outline: The prefix is chosen from the branch or an explicit override

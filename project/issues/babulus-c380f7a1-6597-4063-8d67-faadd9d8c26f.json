@@ -1,0 +1,38 @@
+{
+  "id": "babulus-c380f7a1-6597-4063-8d67-faadd9d8c26f",
+  "title": "Narration area in apps/studio-web (sites, narrations, operations); delete apps/console",
+  "description": "Add a narration area to apps/studio-web.\n- Sites are owned by an organization (orgId).\n- Site page: site key, embed snippet, allowed origins, voice, and the cloud switch.\n- Narrations list with a player and a Regenerate button.\n- Operator-only Operations page: Workers, Costs and the queue switch.\n- Voice is a dropdown from a fixed config list, with Kokoro af_heart as the default.\nMove the console screens and lib/api.ts over, then delete apps/console.",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "babulus-c1a6df87-1efb-438f-8124-b391704357c8",
+      "type": "blocked-by"
+    }
+  ],
+  "comments": [
+    {
+      "id": "81f16d06-036d-4f98-8592-621cd8d5cc1d",
+      "author": "home",
+      "text": "Done Dec 12 in https://github.com/AnthusAI/Babulus/pull/39 (merged into PR 32's branch). babul.us /narration has: sites owned by an organization (membership from the token's Account groups, the same ones the Studio's data layer uses), with key, snippet, allowed origins and voice (fixed Kokoro list, af_heart by default); a Narrations list with a player and Regenerate; and an operators-only Operations page (Workers: waiting for a local worker / local workers working / running in the cloud; the cloud queue kill switch; Costs). apps/console and its CI job are deleted. On deploy: new DynamoDB indexes org_id-index (Sites) and site_id-created_at-index (Jobs), and three JWT routes. After PR 32 deploys, set the Amplify env var NEXT_PUBLIC_BABULUS_API_ENDPOINT to the ApiUrl output and rebuild. Existing sites have no org_id, so only operators see them until one is set. Follow-ups: (1) the Workers screen lists only workers holding a claim, because idle pollers aren't recorded (needs a heartbeat on the list path); (2) the design gets Ryan's review before the PR 32 deploy.",
+      "created_at": "2026-12-12T12:10:19.749869Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-12T09:06:44.382205Z",
+  "updated_at": "2026-12-12T12:10:19.778410Z",
+  "closed_at": "2026-12-12T12:10:19.778235Z",
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

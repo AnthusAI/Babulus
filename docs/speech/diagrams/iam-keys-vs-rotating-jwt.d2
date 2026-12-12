@@ -66,21 +66,21 @@ conventional: {
   key -> scope -> rot -> leak
 }
 
-auritus: {
-  label: "Auritus: a short-lived, API-scoped JWT"
+babulus: {
+  label: "Babulus: a short-lived, API-scoped JWT"
 
   tok: {
     label: "Cognito access token\nexpires in 1 hour"
     shape: page
   }
   scope2: {
-    label: "Cannot call AWS APIs at all\nonly Auritus operator routes\nscope is structural, not a policy"
+    label: "Cannot call AWS APIs at all\nonly Babulus operator routes\nscope is structural, not a policy"
   }
   rot2: {
     label: "Rotation is automatic\nevery refresh, no calendar"
   }
   leak2: {
-    label: "If it leaks\nat most 1 hour\nrevocable with auritus logout"
+    label: "If it leaks\nat most 1 hour\nrevocable with babulus logout"
     style.bold: true
   }
   tok -> scope2 -> rot2 -> leak2
@@ -94,4 +94,4 @@ risk: {
 }
 
 conventional.leak -> risk {style.stroke-dash: 3}
-auritus.leak2 -> risk {style.stroke-dash: 3}
+babulus.leak2 -> risk {style.stroke-dash: 3}

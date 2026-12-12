@@ -1,8 +1,8 @@
 """Batch render mode: speak one request and write the result for the host.
 
-The worker image runs this (``AURITUS_MODE=render``) when a host's own cloud
+The worker image runs this (``BABULUS_MODE=render``) when a host's own cloud
 deployment, the ``SpeechRenderer`` construct, submits a job. It never talks
-to the Auritus API. The request comes from ``AURITUS_RENDER_REQUEST``, a JSON
+to the Babulus API. The request comes from ``BABULUS_RENDER_REQUEST``, a JSON
 object::
 
     {"text": "...", "voice": "kokoro:af_heart", "speed": 1.0, "seed": null,
@@ -70,7 +70,7 @@ class _Output:
 
 
 def _parse_request(env: Mapping[str, str]) -> dict[str, Any]:
-    raw = env.get("AURITUS_RENDER_REQUEST", "")
+    raw = env.get("BABULUS_RENDER_REQUEST", "")
     try:
         request = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -99,7 +99,7 @@ def _validate(request: dict[str, Any], env: Mapping[str, str]) -> tuple:
         raise RenderError("InvalidRequest", str(exc)) from exc
     allowed = [
         b.strip().lower()
-        for b in env.get("AURITUS_ALLOWED_BACKENDS", "").split(",")
+        for b in env.get("BABULUS_ALLOWED_BACKENDS", "").split(",")
         if b.strip()
     ]
     if allowed and voice.backend not in allowed:
@@ -141,7 +141,7 @@ def main(env: Mapping[str, str] | None = None) -> int:
         text, voice, options = _validate(request, env)
         print(f"[render] {voice} {len(text)} chars -> {out.uri}", flush=True)
         speech = synthesize(
-            text, voice, options, voices_dir=env.get("AURITUS_VOICES") or None
+            text, voice, options, voices_dir=env.get("BABULUS_VOICES") or None
         )
         out.write("speech.wav", speech.wav, "audio/wav")
         meta = {

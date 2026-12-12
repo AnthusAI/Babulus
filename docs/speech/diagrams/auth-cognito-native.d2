@@ -52,7 +52,7 @@ operator: {
 }
 
 cli: {
-  label: "Auritus CLI\non your machine"
+  label: "Babulus CLI\non your machine"
   shape: hexagon
 }
 
@@ -81,7 +81,7 @@ iam: {
   style.stroke-dash: 4
 }
 
-operator -> cli: "auritus login\nemail + password" {style.bold: true}
+operator -> cli: "babulus login\nemail + password" {style.bold: true}
 cli -> aws.pool: "USER_PASSWORD_AUTH"
 aws.pool -> aws.tokens: "issues"
 aws.tokens -> aws.api: "Authorization: Bearer" {style.bold: true}

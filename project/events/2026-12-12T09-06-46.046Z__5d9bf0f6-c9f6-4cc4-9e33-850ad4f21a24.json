@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "5d9bf0f6-c9f6-4cc4-9e33-850ad4f21a24",
+  "issue_id": "babulus-4a9b8f7c-e4a5-45fd-9f05-681d48464657",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:46.046Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Arm the fallback timer for video; add a CPU job definition on babulus-cpu",
+    "description": "Make _arm_fallback arm the Step Functions timer for video jobs, and route video to a new CPU job definition on the babulus-cpu queue.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

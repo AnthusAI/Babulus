@@ -1,0 +1,33 @@
+{
+  "id": "babulus-adbda736-0262-4ffb-98c0-bd9dd52e489f",
+  "title": "Host the built embed script on babul.us at a fixed path",
+  "description": "Serve the built embed script from babul.us at a fixed, stable path, using apps/studio-web's static files, so sites can include it with one script tag.",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "6d626882-40c6-4f3a-9f09-af4ef4306575",
+      "author": "home",
+      "text": "Done Dec 12 in https://github.com/AnthusAI/Babulus/pull/35 (merged into PR 32's branch). URL after deploy: https://babul.us/embed/v1/babulus.js. Tag: <script src=\"https://babul.us/embed/v1/babulus.js\" async data-babulus-site-key=\"KEY\" data-babulus-api=\"API_URL\" data-babulus-name=\"Title\" data-babulus-byline=\"By Author\"></script>. data-babulus-api is required.",
+      "created_at": "2026-12-12T11:25:05.467925Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-12T09:06:44.103381Z",
+  "updated_at": "2026-12-12T11:25:05.491074Z",
+  "closed_at": "2026-12-12T11:25:05.491047Z",
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

@@ -1,6 +1,6 @@
 # TTS model licenses (research notes)
 
-This document tracks license posture for the TTS backends Auritus ships. It is
+This document tracks license posture for the TTS backends Babulus ships. It is
 not legal advice. Confirm each row with counsel before redistributing weights or
 shipping a public worker image.
 

@@ -1,7 +1,7 @@
 {
   "name": "@anthusai/babulus-construct",
   "version": "0.0.0",
-  "description": "AWS CDK constructs for rendering Auritus speech on AWS Batch GPUs, for any host application.",
+  "description": "AWS CDK constructs for rendering Babulus speech on AWS Batch GPUs, for any host application.",
   "license": "MIT",
   "author": {
     "name": "Anthus AI",

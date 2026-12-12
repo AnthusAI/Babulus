@@ -2,8 +2,8 @@ import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { generateTtsText } from "../src/generator/index.js";
 import {
-  AURITUS_BREAK_MARKER,
-  AURITUS_PAUSE_MARKER,
+  BABULUS_BREAK_MARKER,
+  BABULUS_PAUSE_MARKER,
 } from "../src/index.js";
 
 describe("generateTtsText", () => {
@@ -15,9 +15,9 @@ describe("generateTtsText", () => {
         <article id="content">
           <h1>Title</h1>
           <p>First paragraph.</p>
-          <aside data-auritus-ignore>Skip this ad.</aside>
-          <p data-auritus-pronounce="Auritus">Wrong spelling</p>
-          <p>Before<span data-auritus-break></span>After</p>
+          <aside data-babulus-ignore>Skip this ad.</aside>
+          <p data-babulus-pronounce="Babulus">Wrong spelling</p>
+          <p>Before<span data-babulus-break></span>After</p>
         </article>
       </body></html>`,
     );
@@ -32,9 +32,9 @@ describe("generateTtsText", () => {
     const { text } = generateTtsText({ root: "#content" });
     expect(text).toContain("First paragraph.");
     expect(text).not.toContain("Skip this ad");
-    expect(text).toContain("Auritus");
+    expect(text).toContain("Babulus");
     expect(text).not.toContain("Wrong spelling");
-    expect(text).toContain(AURITUS_BREAK_MARKER);
+    expect(text).toContain(BABULUS_BREAK_MARKER);
     expect(text).toContain("Before");
     expect(text).toContain("After");
   });
@@ -90,7 +90,7 @@ describe("generateTtsText automatic block breaks", () => {
     globalThis.document = dom.window.document;
     const { text } = generateTtsText({ root: "#content" });
     const segments = text
-      .split(AURITUS_BREAK_MARKER)
+      .split(BABULUS_BREAK_MARKER)
       .map((s) => s.trim())
       .filter(Boolean);
     expect(segments).toEqual([
@@ -112,17 +112,17 @@ describe("generateTtsText automatic block breaks", () => {
     globalThis.document = dom.window.document;
     const { text } = generateTtsText({ root: "#content" });
     const segments = text
-      .split(AURITUS_BREAK_MARKER)
+      .split(BABULUS_BREAK_MARKER)
       .map((s) => s.trim())
       .filter(Boolean);
     expect(segments).toEqual(["One", "Two", "A quote."]);
   });
 
-  it("does not double up a break when a manual data-auritus-break sits at a block boundary", () => {
+  it("does not double up a break when a manual data-babulus-break sits at a block boundary", () => {
     dom = new JSDOM(
       `<!DOCTYPE html><html><body>
         <article id="content">
-          <p>First.<span data-auritus-break></span></p>
+          <p>First.<span data-babulus-break></span></p>
           <p>Second.</p>
         </article>
       </body></html>`,
@@ -130,7 +130,7 @@ describe("generateTtsText automatic block breaks", () => {
     globalThis.document = dom.window.document;
     const { text } = generateTtsText({ root: "#content" });
     expect(text).not.toContain(
-      `${AURITUS_BREAK_MARKER} ${AURITUS_BREAK_MARKER}`,
+      `${BABULUS_BREAK_MARKER} ${BABULUS_BREAK_MARKER}`,
     );
   });
 
@@ -144,38 +144,38 @@ describe("generateTtsText automatic block breaks", () => {
     );
     globalThis.document = dom.window.document;
     const { text } = generateTtsText({ root: "#content" });
-    const breakCount = text.split(AURITUS_BREAK_MARKER).length - 1;
+    const breakCount = text.split(BABULUS_BREAK_MARKER).length - 1;
     expect(breakCount).toBe(1);
     expect(text).toContain("Bold word and emphasis stay inline.");
   });
 
-  it("extracts fine-grained data-auritus-voice markers and reset markers", () => {
+  it("extracts fine-grained data-babulus-voice markers and reset markers", () => {
     dom = new JSDOM(
       `<!DOCTYPE html><html><body>
         <article id="content">
           <p>Narrator speaking.</p>
-          <blockquote data-auritus-voice="af_bella">Character speaking.</blockquote>
+          <blockquote data-babulus-voice="af_bella">Character speaking.</blockquote>
           <p>Narrator resumes.</p>
         </article>
       </body></html>`,
     );
     globalThis.document = dom.window.document;
     const { text } = generateTtsText({ root: "#content" });
-    expect(text).toContain("[[auritus:voice:af_bella]]");
-    expect(text).toContain("[[auritus:voice:reset]]");
+    expect(text).toContain("[[babulus:voice:af_bella]]");
+    expect(text).toContain("[[babulus:voice:reset]]");
     expect(text).toContain("Character speaking.");
   });
 
-  it("inserts pause marker for elements with data-auritus-pause attribute", () => {
+  it("inserts pause marker for elements with data-babulus-pause attribute", () => {
     dom = new JSDOM(
       `<!DOCTYPE html><html><body>
         <article id="content">
-          <p>Before pause<span data-auritus-pause></span>after pause.</p>
+          <p>Before pause<span data-babulus-pause></span>after pause.</p>
         </article>
       </body></html>`,
     );
     globalThis.document = dom.window.document;
     const { text } = generateTtsText({ root: "#content" });
-    expect(text).toContain(`Before pause ${AURITUS_PAUSE_MARKER} after pause.`);
+    expect(text).toContain(`Before pause ${BABULUS_PAUSE_MARKER} after pause.`);
   });
 });

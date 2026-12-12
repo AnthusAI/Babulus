@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "ca402772-88e1-4e14-9bf7-94cfd50e6f13",
+  "issue_id": "babulus-89258f14-d86e-4a02-8ba6-15ade4d51f6b",
+  "event_type": "field_updated",
+  "occurred_at": "2026-12-12T09:06:45.570Z",
+  "actor_id": "home",
+  "payload": {
+    "changes": {
+      "labels": {
+        "from": [],
+        "to": [
+          "narration-ux"
+        ]
+      }
+    }
+  }
+}

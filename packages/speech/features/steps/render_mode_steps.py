@@ -27,7 +27,7 @@ def _output_dir(context) -> Path:
 def _request(context, **fields) -> None:
     out = _output_dir(context)
     context.render_request = {"output": str(out), **fields}
-    context.render_env["AURITUS_RENDER_REQUEST"] = json.dumps(context.render_request)
+    context.render_env["BABULUS_RENDER_REQUEST"] = json.dumps(context.render_request)
 
 
 @given('a render request for "{text}" with voice "{voice}"')
@@ -43,7 +43,7 @@ def step_render_request_no_text(context) -> None:
 @given('the deployment allows only the "{backend}" backend')
 def step_allowed_backends(context, backend: str) -> None:
     _output_dir(context)
-    context.render_env["AURITUS_ALLOWED_BACKENDS"] = backend
+    context.render_env["BABULUS_ALLOWED_BACKENDS"] = backend
 
 
 @when("the renderer runs")
@@ -85,7 +85,7 @@ def step_speech_json(context, name: str, count: int) -> None:
     assert all({"text", "start", "end"} <= set(s) for s in meta["segments"])
     assert meta["sample_rate"] == 24000
     assert abs(meta["duration"] - context.render_wav_seconds) < 1e-6
-    assert meta["provenance"]["engine"] == "auritus"
+    assert meta["provenance"]["engine"] == "babulus"
     assert meta["provenance"]["backend"] == "fake"
     assert len(meta["request_key"]) == 64
 

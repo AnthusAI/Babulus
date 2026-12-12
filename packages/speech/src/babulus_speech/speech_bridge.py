@@ -179,18 +179,18 @@ def _capabilities(voice: Voice) -> dict:
         cache_reason = "Model revision is unavailable"
     else:
         cache_reason = "Voice revision is unavailable"
-    extensions = {"auritus.simulation": {"simulated": simulated}}
+    extensions = {"babulus.simulation": {"simulated": simulated}}
     if reason:
-        extensions["auritus.readiness"] = {"reason": reason}
+        extensions["babulus.readiness"] = {"reason": reason}
     if voice_revision:
-        extensions["auritus.kokoro"] = {"voiceRevision": voice_revision}
+        extensions["babulus.kokoro"] = {"voiceRevision": voice_revision}
     return {
         "installed": installed,
         "ready": ready,
         "backend": backend.name,
         "modelId": model_id,
         "modelRevision": revision,
-        "auritusVersion": __version__,
+        "babulusVersion": __version__,
         "voice": str(voice),
         "voices": [],
         "options": {
@@ -208,12 +208,12 @@ def _synthesize(request: dict, voice: Voice, capabilities: dict) -> dict:
     if not capabilities["installed"]:
         raise BridgeError(
             "BACKEND_UNAVAILABLE",
-            capabilities["extensions"]["auritus.readiness"]["reason"],
+            capabilities["extensions"]["babulus.readiness"]["reason"],
         )
     if not capabilities["ready"]:
         raise BridgeError(
             "MODEL_NOT_INSTALLED",
-            capabilities["extensions"]["auritus.readiness"]["reason"],
+            capabilities["extensions"]["babulus.readiness"]["reason"],
         )
     if request["speed"] != 1 and not capabilities["options"]["speed"]:
         raise BridgeError("UNSUPPORTED_OPTION", "Backend does not support speed")
@@ -253,7 +253,7 @@ def _synthesize(request: dict, voice: Voice, capabilities: dict) -> dict:
         if (
             snapshot.name != capabilities["modelRevision"]
             or voice_snapshot.name
-            != capabilities["extensions"]["auritus.kokoro"]["voiceRevision"]
+            != capabilities["extensions"]["babulus.kokoro"]["voiceRevision"]
         ):
             raise BridgeError(
                 "MODEL_NOT_INSTALLED", "Model or voice snapshot changed during request"
@@ -294,7 +294,7 @@ def _synthesize(request: dict, voice: Voice, capabilities: dict) -> dict:
             "backend": speech.provenance["backend"],
             "modelId": speech.provenance["model"],
             "modelRevision": capabilities["modelRevision"],
-            "auritusVersion": __version__,
+            "babulusVersion": __version__,
             "voice": str(voice),
             "speed": request["speed"],
             "seed": request["seed"],
@@ -302,18 +302,18 @@ def _synthesize(request: dict, voice: Voice, capabilities: dict) -> dict:
             "referenceTranscriptSha256": None,
             "cacheDisabledReason": capabilities["cacheDisabledReason"],
             "extensions": (
-                {"auritus.kokoro": capabilities["extensions"]["auritus.kokoro"]}
-                if "auritus.kokoro" in capabilities["extensions"]
+                {"babulus.kokoro": capabilities["extensions"]["babulus.kokoro"]}
+                if "babulus.kokoro" in capabilities["extensions"]
                 else {}
             ),
             "requestKey": speech.request_key,
             "contentHash": None,
         },
-        "extensions": {"auritus.simulation": {"simulated": voice.backend == "fake"}},
+        "extensions": {"babulus.simulation": {"simulated": voice.backend == "fake"}},
     }
     if any(directory.iterdir()):
         raise BridgeError("INVALID_REQUEST", "outputDir must be empty")
-    staging = Path(tempfile.mkdtemp(prefix=".auritus-speech-", dir=directory.parent))
+    staging = Path(tempfile.mkdtemp(prefix=".babulus-speech-", dir=directory.parent))
     try:
         for name, data in (
             ("speech.wav", speech.wav),

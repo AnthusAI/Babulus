@@ -48,6 +48,9 @@ public/babulus-standard.js.map
 public/browser-components.js
 test-projects/**/generated/
 
+# Studio's copy of the built embed (made by apps/studio-web/scripts/build-embed.mjs)
+apps/studio-web/public/embed/
+
 # Amplify
 amplify_outputs.json
 apps/studio-web/.amplify/
@@ -78,3 +81,7 @@ tmp/
 # Kanbus project caches (board data under project/ is tracked)
 project/.overlay/
 project/.cache/
+
+# Playwright output
+test-results/
+playwright-report/

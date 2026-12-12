@@ -1,10 +1,10 @@
 # TTS model licenses
 
-Auritus itself is MIT-licensed. The TTS backends are separate. This is not
+Babulus itself is MIT-licensed. The TTS backends are separate. This is not
 legal advice. Operators must confirm the cited cards before redistributing
 weights.
 
-Recorded 13 September 2026 against the backends Auritus actually ships.
+Recorded 13 September 2026 against the backends Babulus actually ships.
 
 ## Kokoro (default speech)
 
@@ -63,7 +63,7 @@ Recorded 13 September 2026 against the backends Auritus actually ships.
 - Public examples and Batch jobs support **Kokoro**, **Qwen**, **F5**, **Higgs**, **Chatterbox**, and **Fish Speech**.
 - The Batch image may install open pip packages. It must not COPY large
   third-party weight blobs from the repository.
-- PyPI publish of the Auritus CLI remains a separate story (`a01473`) and is
-  not enabled until `AURITUS_PUBLISH_PYPI` is set.
+- PyPI publish of the Babulus CLI remains a separate story (`a01473`) and is
+  not enabled until `BABULUS_PUBLISH_PYPI` is set.
 
 See [MODEL_LICENSES.md](MODEL_LICENSES.md) for the tabular checklist.

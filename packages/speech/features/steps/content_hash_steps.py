@@ -41,7 +41,7 @@ def _fixture_text(fixture: str) -> str:
 
 def _create_job(context, body: dict) -> None:
     context.create_response = context.hash_router.call(
-        "POST", "/jobs", headers={"x-auritus-site-key": SPEC_SITE_KEY}, body=body
+        "POST", "/jobs", headers={"x-babulus-site-key": SPEC_SITE_KEY}, body=body
     )
     context.create_body = json.loads(context.create_response["body"])
 
@@ -123,7 +123,7 @@ def step_site_key_cannot_claim(context) -> None:
         "PUT",
         f"/jobs/{content_hash}/claim",
         headers={
-            "x-auritus-site-key": SPEC_SITE_KEY,
+            "x-babulus-site-key": SPEC_SITE_KEY,
             "authorization": f"Bearer {context.create_body.get('job_token', '')}",
         },
         body={"claim_owner": "local:site-key-caller"},

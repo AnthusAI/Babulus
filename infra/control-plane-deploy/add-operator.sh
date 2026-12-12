@@ -4,14 +4,18 @@
 #
 #   AWS_PROFILE=<profile> infra/control-plane-deploy/add-operator.sh --account <id> --email <address> [--remove]
 #
-# Operators are the members of the control plane user pool's operators group.
-# The person must have signed in once with Google first, which creates their
-# user in the pool. The group is created here if it does not exist yet.
+# Operators are the members of the operators group on the Studio (babul.us)
+# user pool, the one pool people sign in on. The Studio's Amplify backend
+# creates the group and publishes the pool id in Parameter Store, which is
+# where this script finds the pool. The person must have signed in to babul.us
+# once with Google first, which creates their user in the pool.
 # Exit codes: 0 done, 1 something failed, 2 refused and nothing changed.
 set -euo pipefail
 
 region="us-east-1"
 group="operators"
+# Written by the Studio backend; the control plane reads the same parameter.
+pool_parameter="/babulus/studio/main/auth/user-pool-id"
 expected_account=""
 email=""
 remove=""
@@ -47,10 +51,10 @@ if [[ "${account}" != "${expected_account}" ]]; then
   refuse "signed in to a different AWS account. Check AWS_PROFILE."
 fi
 
-pool_id="$(aws cognito-idp list-user-pools "${aws_args[@]}" --max-results 60 \
-  --query 'UserPools[?starts_with(Name, `BabulusUserPool`)].Id | [0]' --output text)"
+pool_id="$(aws ssm get-parameter "${aws_args[@]}" --name "${pool_parameter}" \
+  --query Parameter.Value --output text 2> /dev/null || true)"
 if [[ -z "${pool_id}" || "${pool_id}" == "None" ]]; then
-  refuse "no user pool named BabulusUserPool... exists. Deploy the control plane first (docs/new-account-setup.md, step 10)."
+  refuse "the Studio has not published its user pool (${pool_parameter}). Deploy the Studio first (docs/new-account-setup.md)."
 fi
 
 group_error="$(mktemp)"
@@ -58,22 +62,16 @@ trap 'rm -f "${group_error}"' EXIT
 if ! aws cognito-idp get-group "${aws_args[@]}" --user-pool-id "${pool_id}" --group-name "${group}" \
   > /dev/null 2> "${group_error}"; then
   if grep -q "ResourceNotFoundException" "${group_error}"; then
-    if [[ -n "${remove}" ]]; then
-      refuse "the ${group} group does not exist, so nobody is an operator."
-    fi
-    aws cognito-idp create-group "${aws_args[@]}" --user-pool-id "${pool_id}" --group-name "${group}" \
-      --description "People allowed to operate the Babulus control plane" > /dev/null
-    echo "Created the ${group} group."
-  else
-    echo "FAILED: could not look up the ${group} group." >&2
-    exit 1
+    refuse "the Studio user pool has no ${group} group. The Studio's Amplify backend creates it; deploy the Studio first."
   fi
+  echo "FAILED: could not look up the ${group} group." >&2
+  exit 1
 fi
 
 username="$(aws cognito-idp list-users "${aws_args[@]}" --user-pool-id "${pool_id}" \
   --filter "email = \"${email}\"" --query 'Users[0].Username' --output text)"
 if [[ -z "${username}" || "${username}" == "None" ]]; then
-  echo "REFUSED: no user with that email yet. Ask them to sign in to the console once with Google, then run this again." >&2
+  echo "REFUSED: no user with that email yet. Ask them to sign in to babul.us once with Google, then run this again." >&2
   exit 2
 fi
 

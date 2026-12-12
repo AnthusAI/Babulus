@@ -1,0 +1,30 @@
+{
+  "id": "babulus-59862953-7348-490a-8591-08c2aea8b75c",
+  "title": "Push a working worker image to babulus-worker so the AWS fallback can run",
+  "description": "The AWS fallback in R1's mechanism cannot run until babulus-worker in ECR holds a working worker image (it is empty today). Push one and prove a fallback job generates audio.\n\nBlocked by 'Turn on Babulus releases' in the Retire Auritus epic.\n\nOpen questions for Ryan\n- Is cloud generation on for MoM? It costs cloud GPU time. The alternative is to narrate only when a local worker is running.",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+  "labels": [],
+  "dependencies": [
+    {
+      "target": "babulus-ddd6ec2c-9fd3-44c1-8166-80b6629c6c72",
+      "type": "blocked-by"
+    }
+  ],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:44.799840Z",
+  "updated_at": "2026-12-12T09:06:44.931336Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

@@ -13,8 +13,8 @@ from typing import Any
 
 from babulus_speech.tts.base import BackendUnavailable, TTSBackend
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_PAUSE_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_PAUSE_MARKER,
     DEFAULT_PAUSE_SILENCE_SECONDS,
     split_on_breaks,
     split_on_pauses,
@@ -22,8 +22,8 @@ from babulus_speech.tts.breaks import (
 from babulus_speech.tts.voices import require_reference_audio
 
 __all__ = [
-    "AURITUS_BREAK_MARKER",
-    "AURITUS_PAUSE_MARKER",
+    "BABULUS_BREAK_MARKER",
+    "BABULUS_PAUSE_MARKER",
     "ChatterboxBackend",
     "resolve_chatterbox_voice",
     "split_on_breaks",
@@ -37,7 +37,7 @@ CHATTERBOX_DEFAULT_VOICE_IDS = frozenset({CHATTERBOX_DEFAULT_VOICE, "narrator"})
 CHATTERBOX_TORCH_MODEL = "ResembleAI/chatterbox"
 CHATTERBOX_MLX_MODEL = "mlx-community/chatterbox-fp16"
 
-# How long a real silence gap is between AURITUS_BREAK_MARKER-delimited
+# How long a real silence gap is between BABULUS_BREAK_MARKER-delimited
 # blocks for this specific backend/voice. The marker itself and how it's
 # split live in tts.breaks, shared by every backend -- only the gap length
 # is a per-backend tuning choice.

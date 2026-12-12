@@ -1,15 +1,15 @@
-Feature: Auritus as an embeddable speech library
-  Host applications (Apricity is the first) call Auritus offline through a
+Feature: Babulus as an embeddable speech library
+  Host applications (Apricity is the first) call Babulus offline through a
   typed API: text and a voice in, speech audio plus its timing and
   provenance out, with a stable key for caching the result.
 
   Scenario: Synthesize speech with a typed request
-    When I synthesize "Hello there. [[auritus:break]] Welcome." with voice "fake:plain"
+    When I synthesize "Hello there. [[babulus:break]] Welcome." with voice "fake:plain"
     Then I receive mono WAV audio at 24000 Hz
     And the reported duration matches the audio
     And the result lists 2 timed segments
     And segment 1 is "Hello there." and ends before segment 2 "Welcome." starts
-    And the provenance records engine "auritus", backend "fake", model "fake-tone" and voice "fake:plain"
+    And the provenance records engine "babulus", backend "fake", model "fake-tone" and voice "fake:plain"
 
   Scenario: A voice spec without an id uses the backend's default voice
     When I parse the voice spec "kokoro"

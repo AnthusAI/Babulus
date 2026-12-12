@@ -49,7 +49,7 @@ RUNTIME_PACKAGES = {
     # Previously missing entirely: chatterbox.py's _generate_torch imported
     # `chatterbox.tts` with no install path at all, so it always hit
     # ImportError on Batch and silently produced a fake 440Hz stub tone
-    # instead of real audio -- confirmed in production (auritus-<pending>).
+    # instead of real audio -- confirmed in production.
     "chatterbox": (
         "chatterbox",
         ["chatterbox-tts", "torch", "torchaudio", "soundfile"],
@@ -230,11 +230,11 @@ def main() -> int:
 
     :returns: ``0`` when the job is done or needs no work, ``1`` when it failed.
     """
-    api_url = _require_env("API_URL", "AURITUS_API_ENDPOINT").rstrip("/")
-    job_hash = _require_env("JOB_HASH", "AURITUS_CONTENT_HASH")
-    job_token = _require_env("JOB_TOKEN", "AURITUS_JOB_TOKEN")
+    api_url = _require_env("API_URL", "BABULUS_API_ENDPOINT").rstrip("/")
+    job_hash = _require_env("JOB_HASH", "BABULUS_CONTENT_HASH")
+    job_token = _require_env("JOB_TOKEN", "BABULUS_JOB_TOKEN")
     default_backend = os.environ.get("TTS_BACKEND") or os.environ.get(
-        "AURITUS_TTS_BACKEND", "kokoro"
+        "BABULUS_TTS_BACKEND", "kokoro"
     )
     owner = f"batch:{os.environ.get('AWS_BATCH_JOB_ID', 'unknown')}"
 
@@ -263,7 +263,7 @@ def main() -> int:
         job_hash,
         headers,
         owner=owner,
-        claim_token=os.environ.get("AURITUS_CLAIM_TOKEN", "").strip() or None,
+        claim_token=os.environ.get("BABULUS_CLAIM_TOKEN", "").strip() or None,
     )
     if not claimed:
         if refused == 409:
@@ -277,7 +277,7 @@ def main() -> int:
             headers,
             owner=owner,
             reason=f"claim_refused:{refused}",
-            claim_token=os.environ.get("AURITUS_CLAIM_TOKEN", "").strip() or None,
+            claim_token=os.environ.get("BABULUS_CLAIM_TOKEN", "").strip() or None,
         )
         return 1
 

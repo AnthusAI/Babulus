@@ -1,4 +1,4 @@
-"""Typed HTTP client for the Auritus backend API."""
+"""Typed HTTP client for the Babulus backend API."""
 
 from __future__ import annotations
 
@@ -15,15 +15,15 @@ from babulus_speech.cli_session import (
 from babulus_speech.config import load_config
 
 
-class AuritusApiError(RuntimeError):
-    """Raised when the Auritus API returns an error."""
+class BabulusApiError(RuntimeError):
+    """Raised when the Babulus API returns an error."""
 
     def __init__(self, message: str, *, status_code: int | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
 
 
-class AuritusSessionExpiredError(AuritusApiError):
+class BabulusSessionExpiredError(BabulusApiError):
     """Raised when the operator refresh token is dead and re-login is required."""
 
 
@@ -33,14 +33,14 @@ class WorkerAuth(Protocol):
     This is the one seam for credentials. A person's command and a local worker
     use :class:`StoredSessionAuth`, the ``cli-login`` session that
     ``babulus login`` stored in the machine's secure store. A cloud worker never
-    uses it: it passes its single-use job token as ``AuritusClient(token=...)``.
+    uses it: it passes its single-use job token as ``BabulusClient(token=...)``.
     """
 
     def access_token(self) -> str:
         """Return a bearer token valid right now.
 
-        :raises AuritusSessionExpiredError: If the session cannot be renewed.
-        :raises AuritusApiError: If no credentials are available.
+        :raises BabulusSessionExpiredError: If the session cannot be renewed.
+        :raises BabulusApiError: If no credentials are available.
         """
         ...
 
@@ -60,8 +60,8 @@ class StoredSessionAuth:
         self._session = session
         self._endpoint = (endpoint or session.api_endpoint).rstrip("/")
 
-    def _expired(self, exc: Exception) -> AuritusSessionExpiredError:
-        return AuritusSessionExpiredError(
+    def _expired(self, exc: Exception) -> BabulusSessionExpiredError:
+        return BabulusSessionExpiredError(
             "Session expired or signed out. Run `babulus login`."
         )
 
@@ -71,12 +71,12 @@ class StoredSessionAuth:
             return self._session.access_token(self._endpoint)
         except OAuthError as exc:
             if exc.transient:
-                raise AuritusApiError(str(exc)) from exc
+                raise BabulusApiError(str(exc)) from exc
             raise self._expired(exc) from exc
         except AuthError as exc:
             if not self._session.status().get("signed_in"):
                 raise self._expired(exc) from exc
-            raise AuritusApiError(str(exc)) from exc
+            raise BabulusApiError(str(exc)) from exc
 
     def refresh(self) -> None:
         """Force the next call to renew the token."""
@@ -86,19 +86,19 @@ class StoredSessionAuth:
 def stored_session_auth(base_url: str | None = None) -> StoredSessionAuth:
     """The signed-in Studio's session, for a client of ``base_url`` (default: that Studio's jobs API).
 
-    :raises AuritusApiError: If this machine has never signed in, or the secure store cannot be used.
+    :raises BabulusApiError: If this machine has never signed in, or the secure store cannot be used.
     """
     try:
         login = load_login()
         if login is None:
-            raise AuritusSessionExpiredError("Not signed in. Run `babulus login`.")
+            raise BabulusSessionExpiredError("Not signed in. Run `babulus login`.")
         return StoredSessionAuth(StudioSession(login), base_url)
     except AuthError as exc:
-        raise AuritusApiError(str(exc)) from exc
+        raise BabulusApiError(str(exc)) from exc
 
 
-class AuritusClient:
-    """HTTP client for Auritus operator and site-management routes."""
+class BabulusClient:
+    """HTTP client for Babulus operator and site-management routes."""
 
     def __init__(
         self,
@@ -118,7 +118,7 @@ class AuritusClient:
             login = load_login_quietly()
             self.base_url = login.api_endpoint if login else ""
         if not self.base_url:
-            raise AuritusApiError(
+            raise BabulusApiError(
                 "api_endpoint is not set. Run `babulus login <studio>` or `babulus config set`."
             )
         self._token = token
@@ -129,13 +129,13 @@ class AuritusClient:
 
     def _auth_or_fail(self) -> WorkerAuth:
         if self._auth is None:
-            raise AuritusApiError("No credentials for this client.")
+            raise BabulusApiError("No credentials for this client.")
         return self._auth
 
     def _headers(self, site_key: str | None = None) -> dict[str, str]:
         headers = {"Accept": "application/json", "Content-Type": "application/json"}
         if site_key:
-            headers["X-Auritus-Site-Key"] = site_key
+            headers["X-Babulus-Site-Key"] = site_key
         else:
             token = self._token or self._auth_or_fail().access_token()
             headers["Authorization"] = f"Bearer {token}"
@@ -178,14 +178,14 @@ class AuritusClient:
                 json_body=json_body,
             )
         if response.status_code == 403 and not site_key:
-            raise AuritusApiError(
+            raise BabulusApiError(
                 f"{method} {path} refused (403): this sign-in has no Babulus access to "
                 "that Account. Ask an owner of the Account to give it Babulus access, then "
                 "run `babulus login` again.",
                 status_code=403,
             )
         if response.status_code >= 400:
-            raise AuritusApiError(
+            raise BabulusApiError(
                 f"{method} {path} failed: {response.status_code} {response.text}",
                 status_code=response.status_code,
             )
@@ -265,7 +265,7 @@ class AuritusClient:
     def publish_voice(self, voice_id: str, manifest_sha256: str) -> dict[str, Any]:
         """Publish a voice whose files and manifest are in the content store.
 
-        :raises AuritusApiError: If the manifest or any file it lists is not
+        :raises BabulusApiError: If the manifest or any file it lists is not
             in the store; the error names what is missing.
         """
         return self._request(
@@ -310,7 +310,7 @@ class AuritusClient:
     ) -> dict[str, Any]:
         """Renew an in-flight claim (heartbeat) for long-running work.
 
-        :raises AuritusApiError: With ``status_code`` 409 when the claim was
+        :raises BabulusApiError: With ``status_code`` 409 when the claim was
             lost, meaning the worker must stop and write nothing.
         """
         return self._request(

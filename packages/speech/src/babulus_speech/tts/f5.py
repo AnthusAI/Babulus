@@ -10,8 +10,8 @@ from typing import Any
 
 from babulus_speech.tts.base import BackendUnavailable, TTSBackend
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_PAUSE_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_PAUSE_MARKER,
     DEFAULT_PAUSE_SILENCE_SECONDS,
     split_on_breaks,
     split_on_pauses,
@@ -19,8 +19,8 @@ from babulus_speech.tts.breaks import (
 from babulus_speech.tts.voices import require_reference_audio, resolve_reference_text
 
 __all__ = [
-    "AURITUS_BREAK_MARKER",
-    "AURITUS_PAUSE_MARKER",
+    "BABULUS_BREAK_MARKER",
+    "BABULUS_PAUSE_MARKER",
     "F5Backend",
     "resolve_f5_voice",
     "split_on_breaks",

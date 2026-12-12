@@ -1,1 +1,1 @@
-"""Command package for the Auritus CLI."""
+"""Command package for the Babulus CLI."""

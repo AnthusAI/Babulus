@@ -3,13 +3,13 @@ set -e
 
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-BACKEND="${AURITUS_TTS_BACKEND:-${TTS_BACKEND:-kokoro}}"
+BACKEND="${BABULUS_TTS_BACKEND:-${TTS_BACKEND:-kokoro}}"
 
-# AURITUS_MODE=render: a host's own SpeechRenderer deployment submitted one
-# request (AURITUS_RENDER_REQUEST); run babulus_speech.render instead of the API
+# BABULUS_MODE=render: a host's own SpeechRenderer deployment submitted one
+# request (BABULUS_RENDER_REQUEST); run babulus_speech.render instead of the API
 # runner, in the virtualenv for the requested backend.
 MODULE="runner"
-if [ "${AURITUS_MODE:-}" = "render" ]; then
+if [ "${BABULUS_MODE:-}" = "render" ]; then
     MODULE="babulus_speech.render"
 fi
 

@@ -1,0 +1,25 @@
+{
+  "id": "babulus-953db20f-9834-4157-b64a-e54b899cc6ab",
+  "title": "Specs first: video fallback scenarios, revise cloud_render_containment.feature",
+  "description": "Before building, copy the speech fallback scenarios for video, and revise cloud_render_containment.feature to match the single render path.",
+  "type": "task",
+  "status": "backlog",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:46.836924Z",
+  "updated_at": "2026-12-12T09:06:46.915784Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

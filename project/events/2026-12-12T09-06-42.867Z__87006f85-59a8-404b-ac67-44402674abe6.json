@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "87006f85-59a8-404b-ac67-44402674abe6",
+  "issue_id": "babulus-2740e6e0-4810-4c30-9545-af85f12d78f6",
+  "event_type": "dependency_added",
+  "occurred_at": "2026-12-12T09:06:42.867Z",
+  "actor_id": "home",
+  "payload": {
+    "dependency_type": "blocked-by",
+    "target_id": "babulus-844c0068-f7f7-47f4-99fc-4c6ab5e8decf"
+  }
+}

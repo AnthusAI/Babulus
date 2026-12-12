@@ -267,7 +267,7 @@ def _mark_done(context, content_hash: str, token: str) -> dict:
         "PUT",
         f"/jobs/{content_hash}/done",
         body={"audio_key": f"audio/{content_hash}.wav"},
-        headers={"x-auritus-job-token": token},
+        headers={"x-babulus-job-token": token},
         path_parameters={"hash": content_hash},
     )
     response = context.router_module.handler(event, None)

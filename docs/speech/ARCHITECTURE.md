@@ -1,14 +1,14 @@
-# Auritus architecture
+# Babulus architecture
 
-Auritus is a just-in-time TTS pipeline: the browser embed hashes page content,
+Babulus is a just-in-time TTS pipeline: the browser embed hashes page content,
 the API stores jobs behind a mutex, operators' local GPU workers race to claim
 work, and AWS Batch runs only when nobody claims in time.
 
-![Auritus overview: the embed prepares text, local GPU synthesis is attempted first, AWS provides the fallback, and the reader receives a private URL.](diagrams/rendered/overview.svg)
+![Babulus overview: the embed prepares text, local GPU synthesis is attempted first, AWS provides the fallback, and the reader receives a private URL.](diagrams/rendered/overview.svg)
 
 ## Why this architecture
 
-Auritus keeps the three choices that a hosted TTS product usually makes for you
+Babulus keeps the three choices that a hosted TTS product usually makes for you
 in the operator's hands:
 
 - **Data location:** page text is handled by the infrastructure you operate.
@@ -34,7 +34,7 @@ the worker that wins the conditional claim may complete the job.
 | `embed/` | DOM extraction, ignore rules, content hash, player UI |
 | API (Lambda router) | Job CRUD, site keys, quotas, presigned audio URLs |
 | DynamoDB | Job mutex state, site registry |
-| Local worker (`auritus worker`) | Claim, synthesize, upload audio |
+| Local worker (`babulus worker`) | Claim, synthesize, upload audio |
 | Step Functions + Batch | Wait for local claim window, then GPU fallback |
 | Cognito | Operator CLI authentication (Google sign-in through `cli-login`) |
 | S3 + CloudFront | Private audio objects, short-lived signed playback URLs |
@@ -44,7 +44,7 @@ the worker that wins the conditional claim may complete the job.
 ```mermaid
 sequenceDiagram
   participant Page as Publisher page
-  participant Embed as Auritus embed
+  participant Embed as Babulus embed
   participant API as HTTP API
   participant DDB as DynamoDB jobs
   participant Local as Local GPU worker
@@ -159,8 +159,8 @@ read their own voices folder.
 
 - Publisher-origin registration and enforcement are planned secure-by-design
   work; the current site-creation path does not persist an origin binding.
-- The embed sends `X-Auritus-Site-Key` on job and playback requests.
-- The router currently validates the key against the `AuritusSites` table and
+- The embed sends `X-Babulus-Site-Key` on job and playback requests.
+- The router currently validates the key against the `BabulusSites` table and
   enforces quotas. Runtime origin registration and enforcement are planned work,
   not completed controls. Site keys are not Cognito JWTs; they are deployer-
   issued capabilities.
@@ -175,17 +175,17 @@ read their own voices folder.
   session lives in the machine's secure store; there is no password
   sign-in and no plaintext file. See [CLI sign-in](../cli-login.md).
 
-The CLI and the web console send the Cognito **access** token as
-`Authorization: Bearer <token>`.
+There is one sign-in: the Studio's (babul.us) Cognito user pool. The control plane owns no user pool. The CLI and
+the Studio web app send the Studio pool's **access** token as `Authorization: Bearer <token>`. The Studio's Amplify
+backend publishes the pool id and the app client ids as SSM parameters (`/babulus/studio/main/auth/...`), which the
+control plane stack reads while it deploys.
 
-Operator tokens are verified in two places with the same shared module
-(`auritus_operator_auth`, shipped as a Lambda layer with PyJWT and
-cryptography): the API Gateway Lambda authorizer on `/sites`, `/admin/*`, and
-`/jobs/claimable`, and the router itself on every operator check. A token is
-accepted only when its RS256 signature verifies against the user pool JWKS,
-its issuer is exactly the deployed user pool, it has not expired, its
-`token_use` is `access`, and its `client_id` is the CLI or web console app
-client. Missing verifier configuration denies every request.
+Operator tokens are checked twice. API Gateway's built-in JWT authorizer on `/sites`, `/admin/*`, and
+`/jobs/claimable` turns away any token whose issuer is not the Studio pool, that is expired, or that was not issued to a
+listed Studio app client. Then the router checks every operator route with the shared module `babulus_operator_auth`
+(a Lambda layer with PyJWT and cryptography): the RS256 signature against the pool JWKS, the exact issuer, expiry,
+`token_use` of `access`, the `client_id`, and membership of the pool's `operators` group, which only a person with AWS
+access can grant. Missing verifier configuration denies every request.
 
 The job-mutation routes (`PUT /jobs/{hash}/claim`, `/done`, `/failed`, and
 `POST /jobs/{hash}/presign-upload`) have no gateway authorizer because Batch
@@ -204,7 +204,7 @@ trims. The API computes the hash itself and rejects job creation with
 `content_hash_mismatch` when a caller sends a different one, so a public site
 key cannot bind its own text to another page's hash. The embed computes the
 same hash with Web Crypto, which requires a secure context (HTTPS or
-localhost). The rules live in one module, `auritus_content_hash` in the
+localhost). The rules live in one module, `babulus_content_hash` in the
 operator auth Lambda layer, used by the router and the migration script.
 
 Verification is offline, so a signed-out or disabled operator's access token
@@ -232,8 +232,8 @@ each control's threat, owner, implementation evidence, and review status.
   session in the OS secure store; only short-lived access tokens exist, in
   memory.
 - Operator routes (`/sites`, `/admin/*`, claimable listing) require a Cognito
-  access token whose signature, issuer, expiry, `token_use`, and `client_id`
-  are verified by the Lambda authorizer and again by the router.
+  access token from the Studio pool: the JWT authorizer verifies its issuer, expiry and audience, and the router
+  verifies its signature, `token_use`, `client_id` and `operators` group.
 
 ## Audio delivery
 
@@ -246,7 +246,7 @@ each control's threat, owner, implementation evidence, and review status.
 - AWS Budgets + SNS + EventBridge can disable the Batch queue when daily spend
   crosses a threshold.
 - Per-site daily quotas are enforced in the router Lambda.
-- `auritus killswitch disable` gives operators a manual stop.
+- `babulus killswitch disable` gives operators a manual stop.
 
 ## Related docs
 

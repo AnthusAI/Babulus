@@ -1,11 +1,11 @@
 /**
- * AWS CDK constructs for rendering Auritus speech on AWS Batch GPUs.
+ * AWS CDK constructs for rendering Babulus speech on AWS Batch GPUs.
  *
  * - {@link GpuRenderFleet}: the Batch GPU capacity (scale-to-zero compute
- *   environment, queue and job definition) that runs the Auritus worker image.
+ *   environment, queue and job definition) that runs the Babulus worker image.
  * - {@link SpeechRenderer}: a fleet plus a state machine that renders one
  *   request into the host's S3 bucket, so any application can have speech
- *   rendered in its own AWS account without the Auritus web service.
+ *   rendered in its own AWS account without the Babulus web service.
  */
 import { Duration, Stack } from "aws-cdk-lib";
 import * as batch from "aws-cdk-lib/aws-batch";
@@ -20,8 +20,8 @@ import * as sfn from "aws-cdk-lib/aws-stepfunctions";
 import * as tasks from "aws-cdk-lib/aws-stepfunctions-tasks";
 import { Construct } from "constructs";
 
-/** The EC2 tag every fleet instance carries: key `auritus:renderer`, value the fleet's name. */
-export const RENDERER_TAG_KEY = "auritus:renderer";
+/** The EC2 tag every fleet instance carries: key `babulus:renderer`, value the fleet's name. */
+export const RENDERER_TAG_KEY = "babulus:renderer";
 /** The shortest attempt timeout AWS Batch accepts. */
 export const MIN_JOB_TIMEOUT_SECONDS = 60;
 /** The longest attempt timeout a fleet may be given. */
@@ -31,10 +31,10 @@ export const MAX_FLEET_VCPUS = 64;
 
 /** Properties for {@link GpuRenderFleet}. */
 export interface GpuRenderFleetProps {
-  /** Worker image URI, e.g. `123456789012.dkr.ecr.us-east-1.amazonaws.com/auritus-worker:1.4.0`. */
+  /** Worker image URI, e.g. `123456789012.dkr.ecr.us-east-1.amazonaws.com/babulus-worker:1.4.0`. */
   readonly image: string;
   /**
-   * Names this fleet. It becomes the `auritus:renderer` tag on its GPU
+   * Names this fleet. It becomes the `babulus:renderer` tag on its GPU
    * instances, which scopes cost reports and budgets to this fleet.
    */
   readonly name: string;
@@ -51,7 +51,7 @@ export interface GpuRenderFleetProps {
 }
 
 /**
- * Batch GPU capacity running the Auritus worker image: a compute environment
+ * Batch GPU capacity running the Babulus worker image: a compute environment
  * that scales to zero when idle, a queue, and a one-GPU job definition.
  */
 export class GpuRenderFleet extends Construct {
@@ -175,10 +175,10 @@ export interface SpeechRendererProps extends GpuRenderFleetProps {
   readonly allowedBackends?: string[];
   /**
    * Daily cost cap in USD for this fleet's GPU instances (by their
-   * `auritus:renderer` tag). Crossing it disables the queue, so later renders
+   * `babulus:renderer` tag). Crossing it disables the queue, so later renders
    * fail at once instead of waiting. Re-enable the queue to resume.
    *
-   * The `auritus:renderer` cost allocation tag must be activated once in the
+   * The `babulus:renderer` cost allocation tag must be activated once in the
    * account's Billing console, and AWS reports costs hours late, so this is a
    * backstop, not a hard limit. @default no budget
    */
@@ -217,8 +217,8 @@ export class SpeechRenderer extends Construct {
       ...props,
       environment: {
         ...(props.environment ?? {}),
-        AURITUS_MODE: "render",
-        AURITUS_ALLOWED_BACKENDS: allowed.join(","),
+        BABULUS_MODE: "render",
+        BABULUS_ALLOWED_BACKENDS: allowed.join(","),
       },
     });
     props.outputBucket.grantPut(this.fleet.jobRole, `${this.outputPrefix}*`);
@@ -248,14 +248,14 @@ export class SpeechRenderer extends Construct {
       },
     });
     const submit = new tasks.BatchSubmitJob(this, "Render", {
-      jobName: "auritus-render",
+      jobName: "babulus-render",
       jobQueueArn: this.fleet.jobQueueArn,
       jobDefinitionArn: this.fleet.jobDefinitionArn,
       integrationPattern: sfn.IntegrationPattern.RUN_JOB,
       containerOverrides: {
         environment: {
-          AURITUS_RENDER_REQUEST: sfn.JsonPath.stringAt("$.request"),
-          AURITUS_TTS_BACKEND: sfn.JsonPath.stringAt("$.backend"),
+          BABULUS_RENDER_REQUEST: sfn.JsonPath.stringAt("$.request"),
+          BABULUS_TTS_BACKEND: sfn.JsonPath.stringAt("$.backend"),
         },
       },
       resultPath: sfn.JsonPath.DISCARD,

@@ -1,5 +1,5 @@
 Feature: Job telemetry and worker race attribution
-  Jobs in Auritus must preserve worker attribution (local vs batch), execution
+  Jobs in Babulus must preserve worker attribution (local vs batch), execution
   durations, and explicit failure status so operators can observe generation
   health and performance.
 

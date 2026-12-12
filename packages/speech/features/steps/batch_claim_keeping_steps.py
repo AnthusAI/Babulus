@@ -19,10 +19,10 @@ RUNNER_PATH = (
     / "runner.py"
 )
 ENVIRONMENT = {
-    "API_URL": "https://api.auritus.test",
+    "API_URL": "https://api.babulus.test",
     "JOB_HASH": "claim-job-hash",
     "JOB_TOKEN": "worker-token",
-    "AURITUS_CLAIM_TOKEN": "reserved-token",
+    "BABULUS_CLAIM_TOKEN": "reserved-token",
     "AWS_BATCH_JOB_ID": "spec-batch-job",
 }
 
@@ -78,7 +78,7 @@ def step_keep(context) -> None:
     def run() -> None:
         with patch.object(runner.httpx, "put", put):
             runner._keep_claim(
-                "https://api.auritus.test",
+                "https://api.babulus.test",
                 "claim-job-hash",
                 {},
                 owner="batch:spec",
@@ -140,7 +140,7 @@ def step_take(context) -> None:
     runner = _runner()
     with patch.object(runner.httpx, "put", _claim_put(context, [])):
         context.take = runner.take_claim(
-            "https://api.auritus.test",
+            "https://api.babulus.test",
             "claim-job-hash",
             {},
             owner="batch:spec",

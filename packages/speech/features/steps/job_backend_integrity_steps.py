@@ -20,7 +20,7 @@ def _utc_now_iso() -> str:
 
 def _site_headers() -> dict[str, str]:
     """Return valid site-key and origin headers."""
-    return {"x-auritus-site-key": "test-key-integrity", "origin": "https://example.com"}
+    return {"x-babulus-site-key": "test-key-integrity", "origin": "https://example.com"}
 
 
 def _ensure_handler_loaded(context) -> None:

@@ -1,31 +1,24 @@
-"""Step definitions for operator authentication on the Auritus API."""
+"""Step definitions for operator authentication on the Babulus API."""
 
 from __future__ import annotations
 
-import importlib.util
 import json
-from pathlib import Path
 
 from behave import given, then, when
 
 from support.router_harness import start_router
 from support.operator_tokens import (
     OTHER_USER_POOL_ID,
-    TEST_OPERATOR_SUB,
-    install_test_user_pool,
     operator_access_token,
     shared_secret_operator_token,
     unsigned_operator_token,
 )
 
-LAMBDAS_PATH = (
-    Path(__file__).resolve().parents[4] / "packages" / "control-plane" / "lambdas"
-)
 PENDING_JOB_HASH = "operator-auth-pending-job"
 PENDING_JOB_TOKEN = "single-use-job-token-for-operator-auth"
 
 TOKEN_DESCRIPTIONS = {
-    "an operator access token signed by the user pool": lambda: (
+    "an operator access token signed by the Studio user pool": lambda: (
         operator_access_token()
     ),
     "an operator access token signed by a key the pool never published": lambda: (
@@ -34,7 +27,7 @@ TOKEN_DESCRIPTIONS = {
     "an operator access token that expired an hour ago": lambda: (
         operator_access_token(expired=True)
     ),
-    "an operator ID token signed by the user pool": lambda: (
+    "an operator ID token signed by the Studio user pool": lambda: (
         operator_access_token(token_use="id")
     ),
     "an operator access token issued to an unknown client": lambda: (
@@ -55,17 +48,6 @@ TOKEN_DESCRIPTIONS = {
     ),
     'the bare bearer value "x"': lambda: "x",
 }
-
-
-def _load_authorizer():
-    """Load the authorizer Lambda handler under a module name of its own."""
-    install_test_user_pool()
-    spec = importlib.util.spec_from_file_location(
-        "operator_authorizer_handler", LAMBDAS_PATH / "authorizer" / "handler.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def _start_router(context) -> None:
@@ -126,21 +108,6 @@ def step_job_token(context) -> None:
     context.operator_authorization = f"Bearer {PENDING_JOB_TOKEN}"
 
 
-@when("the authorizer checks that token")
-def step_authorizer_checks(context) -> None:
-    authorizer = _load_authorizer()
-    headers = {}
-    if context.operator_authorization is not None:
-        headers["Authorization"] = context.operator_authorization
-    context.authorizer_result = authorizer.handler(
-        {
-            "headers": headers,
-            "routeArn": "arn:aws:execute-api:us-east-1:123456789012:api/$default/GET/admin/overview",
-        },
-        None,
-    )
-
-
 @when("that token calls the admin overview")
 def step_call_admin_overview(context) -> None:
     _call_router(context, "GET", "/admin/overview")
@@ -156,17 +123,6 @@ def step_call_job_route(context, route: str) -> None:
     }
     method, body = requests[route]
     _call_router(context, method, f"/jobs/{PENDING_JOB_HASH}/{route}", body)
-
-
-@then("the authorizer admits the request for that operator")
-def step_authorizer_admits(context) -> None:
-    assert context.authorizer_result["isAuthorized"] is True, context.authorizer_result
-    assert context.authorizer_result["context"]["sub"] == TEST_OPERATOR_SUB
-
-
-@then("the authorizer rejects the request")
-def step_authorizer_rejects(context) -> None:
-    assert context.authorizer_result["isAuthorized"] is False, context.authorizer_result
 
 
 @then("the API refuses the request as forbidden")

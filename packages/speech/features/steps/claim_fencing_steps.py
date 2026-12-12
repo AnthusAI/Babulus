@@ -179,7 +179,7 @@ def _submit(context, environment: dict) -> None:
         return
     every, total = context.batch_behaviour
     owner = "batch:spec-batch-job"
-    context.tokens[owner] = environment["AURITUS_CLAIM_TOKEN"]
+    context.tokens[owner] = environment["BABULUS_CLAIM_TOKEN"]
     start = context.clock.now
     for offset in range(every, total + 1, every):
         context.clock.at(start + offset, lambda: _renew_checked(context, owner))
@@ -290,7 +290,7 @@ def step_site_creates(context) -> None:
     context.create_response = context.fencing_router.call(
         "POST",
         "/jobs",
-        headers={"x-auritus-site-key": SITE_KEY, "origin": "https://example.com"},
+        headers={"x-babulus-site-key": SITE_KEY, "origin": "https://example.com"},
         body={"text": "A narrated paragraph."},
     )
 
@@ -371,7 +371,7 @@ def step_job_status(context, status: str) -> None:
 
 @then("the Batch job carries the fencing token of the claim the fallback holds")
 def step_batch_token(context) -> None:
-    token = context.batch_submissions[0]["AURITUS_CLAIM_TOKEN"]
+    token = context.batch_submissions[0]["BABULUS_CLAIM_TOKEN"]
     assert token and token == _item(context)["claim_token"]
 
 
@@ -460,7 +460,7 @@ def _create_text(context, text: str) -> dict:
     return context.fencing_router.call(
         "POST",
         "/jobs",
-        headers={"x-auritus-site-key": SITE_KEY, "origin": "https://example.com"},
+        headers={"x-babulus-site-key": SITE_KEY, "origin": "https://example.com"},
         body={"text": text},
     )
 

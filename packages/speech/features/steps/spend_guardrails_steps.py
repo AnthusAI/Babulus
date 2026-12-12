@@ -23,7 +23,7 @@ from support.operator_tokens import operator_access_token
 LAMBDAS_PATH = (
     Path(__file__).resolve().parents[4] / "packages" / "control-plane" / "lambdas"
 )
-KILLSWITCH_API_ENDPOINT = "https://api.auritus.test"
+KILLSWITCH_API_ENDPOINT = "https://api.babulus.test"
 CLI_CONFIG = {"api_endpoint": KILLSWITCH_API_ENDPOINT, "region": "us-east-1"}
 
 
@@ -54,7 +54,7 @@ def step_budget_action(context) -> None:
     context.batch_queue_state = "DISABLED" if context.budget_exceeded else "ENABLED"
 
 
-@given("{state_word} Batch job queue behind the Auritus API")
+@given("{state_word} Batch job queue behind the Babulus API")
 def step_queue_behind_api(context, state_word: str) -> None:
     states = {"an enabled": "ENABLED", "a disabled": "DISABLED"}
     context.batch_queue_state = states[state_word]
@@ -67,7 +67,7 @@ def step_queue_behind_api(context, state_word: str) -> None:
             "JOBS_TABLE": "killswitch-jobs",
             "SITES_TABLE": "killswitch-sites",
             "AUDIO_BUCKET": "killswitch-audio",
-            "BATCH_JOB_QUEUE_NAME": "auritus-gpu-queue",
+            "BATCH_JOB_QUEUE_NAME": "babulus-gpu-queue",
             "AWS_DEFAULT_REGION": "us-east-1",
         },
     )
@@ -84,7 +84,7 @@ def step_queue_behind_api(context, state_word: str) -> None:
     }
 
     def update_job_queue(jobQueue: str, state: str) -> dict:
-        assert jobQueue == "auritus-gpu-queue"
+        assert jobQueue == "babulus-gpu-queue"
         context.batch_queue_state = state
         return {}
 
@@ -93,7 +93,7 @@ def step_queue_behind_api(context, state_word: str) -> None:
 
 
 def _send_to_router(context):
-    """Build an ``AuritusClient._send`` replacement that calls the router."""
+    """Build an ``BabulusClient._send`` replacement that calls the router."""
 
     def send(_client, method, url, *, headers, json_body):
         path = url.removeprefix(KILLSWITCH_API_ENDPOINT)
@@ -127,13 +127,13 @@ class _OperatorTokenAuth:
         return None
 
 
-@when("the operator runs auritus killswitch {action}")
+@when("the operator runs babulus killswitch {action}")
 def step_killswitch(context, action: str) -> None:
     context.killswitch_fallback = Mock()
     with (
         patch.object(api, "load_config", return_value=CLI_CONFIG),
         patch.object(api, "stored_session_auth", return_value=_OperatorTokenAuth()),
-        patch.object(api.AuritusClient, "_send", _send_to_router(context)),
+        patch.object(api.BabulusClient, "_send", _send_to_router(context)),
         patch.object(killswitch, "_batch_queue_state", context.killswitch_fallback),
     ):
         context.killswitch_result = CliRunner().invoke(cli_app, ["killswitch", action])

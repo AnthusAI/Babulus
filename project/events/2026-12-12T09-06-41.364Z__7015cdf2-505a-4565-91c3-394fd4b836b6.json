@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "7015cdf2-505a-4565-91c3-394fd4b836b6",
+  "issue_id": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:41.364Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Retire Auritus: move its deploys to Babulus",
+    "description": "Plan: https://claude.ai/artifact/T1D6nQALGriczDk4pQfBGT\n\nRetire Auritus completely so Babulus is the only product. This is a hard cutover with no parallel running: once a piece moves to Babulus, the Auritus copy is shut off. Every step that touches AWS, DNS or a deploy waits for Ryan's go-ahead; an agent does not do these on its own.\n\nRequirement from Ryan (R1), which every step must keep intact: \"there is a key feature in a Auritus that we neee to keep that I'm concerned about losing: the cloud generation mechanism that enables us to do the generation on our own hardware with AWS serving as a fallback if the local hardware doesn't do it in time.\"\nNone of the tasks below may break that mechanism.\n\nThis epic carries out the cutover in detail. It relates to the existing epic 'Combine Auritus and Babulus into one product, Babulus' and its task 'M5: Auritus cutover, aurit.us redirect, unified brand'.\n\nTasks run in order, 1 to 8, plus the legacy Babulus Amplify cleanup.",
+    "issue_type": "epic",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": null,
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

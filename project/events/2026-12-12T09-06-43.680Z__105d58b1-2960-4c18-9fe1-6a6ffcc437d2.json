@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "105d58b1-2960-4c18-9fe1-6a6ffcc437d2",
+  "issue_id": "babulus-b3f17828-4b16-489d-9024-cf86f70ae023",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:43.680Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Retire Auritus from anth.us (Anth.us-web) and feature Babulus",
+    "description": "In the Anth.us-web repository, remove Auritus from the platform page, the featured solutions and the DOM code, and feature Babulus instead.\n\nStatus: PR in progress (PR link to be added).",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-37246288-ed41-4829-a547-c9ce3d4f8d73",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

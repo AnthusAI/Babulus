@@ -47,7 +47,7 @@ Feature: Cloned voices are published to a content-addressed store
     Then the publish is refused with status 403
 
   Scenario: The Batch worker speaks in a published voice
-    Given the Auritus API has a "fish" job for voice "serious"
+    Given the Babulus API has a "fish" job for voice "serious"
     And the API lists the published files of the voice "serious" for the job
     And the Batch image has no reference voices
     And the cloning speech models are stubbed
@@ -56,7 +56,7 @@ Feature: Cloned voices are published to a content-addressed store
     And the stubbed model spoke with a reference recording named "serious.wav"
 
   Scenario: The Batch worker rejects a voice file that does not match its hash
-    Given the Auritus API has a "fish" job for voice "serious"
+    Given the Babulus API has a "fish" job for voice "serious"
     And the API lists the published files of the voice "serious" for the job
     And a downloaded voice file has been altered
     And the cloning speech models are stubbed

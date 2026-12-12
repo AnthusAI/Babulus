@@ -3,8 +3,8 @@ Feature: Player display metadata
   fallbacks. Metadata is display-only and does not affect the content hash.
 
   Scenario: Script attributes supply title and byline
-    Given an embed script with data-auritus-name "My article"
-    And data-auritus-byline "By Example Author"
+    Given an embed script with data-babulus-name "My article"
+    And data-babulus-byline "By Example Author"
     When player metadata is read from the script
     Then the player title is "My article"
     And the player byline is "By Example Author"

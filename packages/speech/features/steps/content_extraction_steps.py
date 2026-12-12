@@ -20,18 +20,18 @@ class _TextExtractor(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         parent_suppressed = bool(self._suppress_stack and self._suppress_stack[-1])
-        ignored = any(key == "data-auritus-ignore" for key, _ in attrs)
+        ignored = any(key == "data-babulus-ignore" for key, _ in attrs)
         suppressed = parent_suppressed or tag.lower() in SKIP_TAGS or ignored
         self._suppress_stack.append(suppressed)
 
         voice = None
         if not suppressed:
             for key, val in attrs:
-                if key == "data-auritus-voice" and val:
+                if key == "data-babulus-voice" and val:
                     voice = val.strip()
                     break
             if voice:
-                self.parts.append(f"[[auritus:voice:{voice}]]")
+                self.parts.append(f"[[babulus:voice:{voice}]]")
         self._voice_stack.append(voice)
 
     def handle_endtag(self, tag: str) -> None:
@@ -40,7 +40,7 @@ class _TextExtractor(HTMLParser):
         if self._voice_stack:
             voice = self._voice_stack.pop()
             if voice:
-                self.parts.append("[[auritus:voice:reset]]")
+                self.parts.append("[[babulus:voice:reset]]")
 
     def handle_data(self, data: str) -> None:
         if self._suppress_stack and self._suppress_stack[-1]:
@@ -97,7 +97,7 @@ def step_article_spoken(context, spoken: str) -> None:
 def step_article_ignored(context, ignored: str) -> None:
     context.article_html = context.article_html.replace(
         "</article>",
-        f"<p data-auritus-ignore>{ignored}</p></article>",
+        f"<p data-babulus-ignore>{ignored}</p></article>",
     )
 
 

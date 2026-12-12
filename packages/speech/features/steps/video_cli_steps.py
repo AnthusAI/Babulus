@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 from behave import given, then, when
 from typer.testing import CliRunner
 
-from babulus_speech.api import AuritusApiError, AuritusSessionExpiredError
+from babulus_speech.api import BabulusApiError, BabulusSessionExpiredError
 from babulus_speech.cli import app
 from babulus_speech.commands import video as video_cmd
 from babulus_speech.worker import video as video_mod
@@ -54,7 +54,7 @@ def step_existing(context) -> None:
 
 @given("the API says the session expired")
 def step_expired(context) -> None:
-    _client(context).create_video_job.side_effect = AuritusSessionExpiredError(
+    _client(context).create_video_job.side_effect = BabulusSessionExpiredError(
         "Session expired."
     )
 
@@ -82,11 +82,11 @@ def step_run(context, command: str) -> None:
         return Path("/spec/babulus")
 
     with (
-        patch.object(video_cmd, "AuritusClient", return_value=client),
+        patch.object(video_cmd, "BabulusClient", return_value=client),
         patch.object(video_cmd.video_mod, "find_video_root", side_effect=find_root),
     ):
         context.result = CliRunner().invoke(app, words)
-    _ = AuritusApiError
+    _ = BabulusApiError
 
 
 @then("the video command succeeds")
