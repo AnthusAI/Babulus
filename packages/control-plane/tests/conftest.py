@@ -56,6 +56,7 @@ def router_resources() -> dict[str, Any]:
                 {"AttributeName": "content_hash", "AttributeType": "S"},
                 {"AttributeName": "status", "AttributeType": "S"},
                 {"AttributeName": "created_at", "AttributeType": "S"},
+                {"AttributeName": "site_id", "AttributeType": "S"},
             ],
             GlobalSecondaryIndexes=[
                 {
@@ -69,7 +70,19 @@ def router_resources() -> dict[str, Any]:
                         "ReadCapacityUnits": 1,
                         "WriteCapacityUnits": 1,
                     },
-                }
+                },
+                {
+                    "IndexName": "site_id-created_at-index",
+                    "KeySchema": [
+                        {"AttributeName": "site_id", "KeyType": "HASH"},
+                        {"AttributeName": "created_at", "KeyType": "RANGE"},
+                    ],
+                    "Projection": {"ProjectionType": "ALL"},
+                    "ProvisionedThroughput": {
+                        "ReadCapacityUnits": 1,
+                        "WriteCapacityUnits": 1,
+                    },
+                },
             ],
             BillingMode="PAY_PER_REQUEST",
         )
@@ -79,6 +92,7 @@ def router_resources() -> dict[str, Any]:
             AttributeDefinitions=[
                 {"AttributeName": "site_id", "AttributeType": "S"},
                 {"AttributeName": "site_key", "AttributeType": "S"},
+                {"AttributeName": "org_id", "AttributeType": "S"},
             ],
             GlobalSecondaryIndexes=[
                 {
@@ -89,7 +103,16 @@ def router_resources() -> dict[str, Any]:
                         "ReadCapacityUnits": 1,
                         "WriteCapacityUnits": 1,
                     },
-                }
+                },
+                {
+                    "IndexName": "org_id-index",
+                    "KeySchema": [{"AttributeName": "org_id", "KeyType": "HASH"}],
+                    "Projection": {"ProjectionType": "ALL"},
+                    "ProvisionedThroughput": {
+                        "ReadCapacityUnits": 1,
+                        "WriteCapacityUnits": 1,
+                    },
+                },
             ],
             BillingMode="PAY_PER_REQUEST",
         )

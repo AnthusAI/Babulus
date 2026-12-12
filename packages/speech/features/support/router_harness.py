@@ -46,6 +46,7 @@ class RouterHarness:
         path_parameters: dict[str, str] | None = None,
         raw_body: str | None = None,
         is_base64_encoded: bool = False,
+        query: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         """Invoke the router with an API Gateway HTTP API v2 event.
 
@@ -56,6 +57,7 @@ class RouterHarness:
         :param path_parameters: Route path parameters.
         :param raw_body: Body sent exactly as given, in place of ``body``.
         :param is_base64_encoded: Whether API Gateway base64 encoded the body.
+        :param query: Query string parameters.
         :returns: The router's proxy response.
         """
         return self.router.handler(
@@ -70,7 +72,7 @@ class RouterHarness:
                 ),
                 "isBase64Encoded": is_base64_encoded,
                 "pathParameters": path_parameters,
-                "queryStringParameters": None,
+                "queryStringParameters": query,
             },
             None,
         )
@@ -126,6 +128,7 @@ def start_router(context) -> RouterHarness:
             {"AttributeName": "content_hash", "AttributeType": "S"},
             {"AttributeName": "status", "AttributeType": "S"},
             {"AttributeName": "created_at", "AttributeType": "S"},
+            {"AttributeName": "site_id", "AttributeType": "S"},
         ],
         GlobalSecondaryIndexes=[
             {
@@ -135,7 +138,15 @@ def start_router(context) -> RouterHarness:
                     {"AttributeName": "created_at", "KeyType": "RANGE"},
                 ],
                 "Projection": {"ProjectionType": "ALL"},
-            }
+            },
+            {
+                "IndexName": "site_id-created_at-index",
+                "KeySchema": [
+                    {"AttributeName": "site_id", "KeyType": "HASH"},
+                    {"AttributeName": "created_at", "KeyType": "RANGE"},
+                ],
+                "Projection": {"ProjectionType": "ALL"},
+            },
         ],
         BillingMode="PAY_PER_REQUEST",
     )
@@ -145,13 +156,19 @@ def start_router(context) -> RouterHarness:
         AttributeDefinitions=[
             {"AttributeName": "site_id", "AttributeType": "S"},
             {"AttributeName": "site_key", "AttributeType": "S"},
+            {"AttributeName": "org_id", "AttributeType": "S"},
         ],
         GlobalSecondaryIndexes=[
             {
                 "IndexName": "site_key-index",
                 "KeySchema": [{"AttributeName": "site_key", "KeyType": "HASH"}],
                 "Projection": {"ProjectionType": "ALL"},
-            }
+            },
+            {
+                "IndexName": "org_id-index",
+                "KeySchema": [{"AttributeName": "org_id", "KeyType": "HASH"}],
+                "Projection": {"ProjectionType": "ALL"},
+            },
         ],
         BillingMode="PAY_PER_REQUEST",
     )

@@ -7,7 +7,7 @@ Feature: Deploy on merge
     Given the CI workflow
     Then the deploy job needs the "node" job
     And the deploy job needs the "speech" job
-    And the deploy job needs the "console" job
+    And the deploy job needs the "studio-e2e" job
     And the deploy job runs only for a push to main
 
   Scenario: The deploy uses short-lived credentials

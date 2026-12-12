@@ -1,6 +1,6 @@
 # Babulus speech (imported from Babulus)
 
-This folder documents the speech side of Babulus, which came from the Babulus project. It is imported as is for now; the product name, commands and cloud design change in later milestones. The code is in `packages/speech` (the `babulus-speech` Python distribution), `packages/embed`, `packages/control-plane`, `packages/worker-image`, `packages/construct` and `apps/console`.
+This folder documents the speech side of Babulus, which came from the Babulus project. It is imported as is for now; the product name, commands and cloud design change in later milestones. The code is in `packages/speech` (the `babulus-speech` Python distribution), `packages/embed`, `packages/control-plane`, `packages/worker-image`, `packages/construct`. The narration screens live in the Studio (`apps/studio-web`, the Narration area).
 
 Open-source (MIT) drop-in web embed that just-in-time generates TTS audio of a
 page's content. You choose the open model, its parameters, and where synthesis
@@ -121,7 +121,7 @@ reuse when either is unavailable or `cacheDisabledReason` is non-null.
 | `packages/embed/` | TypeScript generator + player (`@anthusai/babulus`) |
 | `packages/construct/` | CDK construct for the GPU render fleet (`@anthusai/babulus-construct`) |
 | `packages/worker-image/` | GPU Batch container |
-| `apps/console/` | Operator console |
+| `apps/studio-web/` (Narration area) | Sites, narrations and, for operators, workers, costs and the queue switch |
 | `packages/speech/features/` | Gherkin specifications for the Python packages |
 
 ## Development

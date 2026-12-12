@@ -5,8 +5,7 @@ import { join } from "node:path";
 
 const EMBED_URL = "https://babul.us/embed/v1/babulus.js";
 const SNIPPET_FILES = [
-  "apps/console/lib/embed.ts",
-  "apps/console/app/sites/page.tsx",
+  "apps/studio-web/lib/narration/embed.ts",
   "packages/speech/src/babulus_speech/embed.py",
   "packages/speech/src/babulus_speech/commands/player.py",
   "packages/embed/README.md",

@@ -114,7 +114,7 @@ These parts are **not** in the root npm workspaces and have their own installs:
 - `packages/embed` - `@anthusai/babulus` article narration player (`data-babulus-*` attributes).
 - `packages/construct` - `@anthusai/babulus-construct` render fleet construct (jsii).
 - `packages/control-plane` - Python CDK jobs API, claim logic and Batch fallback; `packages/worker-image` - the Batch worker container.
-- `apps/console` - the operator console (merges into studio-web in M5).
+- The narration screens (sites, narrations, and for operators workers, costs and the queue switch) are the Narration area of `apps/studio-web`, under `app/(authenticated)/narration`. Sites belong to an org; see `packages/speech/features/org_owned_sites.feature`.
 - Docs: `docs/speech/`. The speech content hash and request key must not change; pinned values are in the specs.
 - Python style: Black and Ruff must pass for `packages/speech`, `packages/control-plane` and `packages/worker-image/src`. CI job "Speech and control plane checks" runs everything above; paid providers are never used (mock and fake backends only).
 
