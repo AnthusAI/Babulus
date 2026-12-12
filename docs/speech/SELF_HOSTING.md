@@ -148,8 +148,10 @@ not baked into public images).
 ## Amplify site (optional)
 
 The marketing/docs Next.js app in `site/` can deploy to Amplify Hosting with
-your own app id. See `.github/workflows/deploy-site.yml` or host the static
-embed assets from your CDN.
+your own app id. The hosted embed lives at
+`https://babul.us/embed/v1/babulus.js`; the Studio build (`apps/studio-web`)
+builds `packages/embed` and copies it to `public/embed/v1/babulus.js`. To host
+it yourself, run that build and serve the file from your own CDN.
 
 ## Troubleshooting
 

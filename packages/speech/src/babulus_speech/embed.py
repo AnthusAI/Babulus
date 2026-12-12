@@ -12,7 +12,7 @@ def format_embed_snippet(
     site_key: str,
     name: str = "",
     byline: str = "",
-    script_src: str = "https://aurit.us/embed.js",
+    script_src: str = "https://babul.us/embed/v1/babulus.js",
 ) -> str:
     """Return a ready-to-paste Babulus embed ``script`` tag.
 

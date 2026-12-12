@@ -65,7 +65,8 @@ export default function SitesPage() {
     if (!createdSite) return;
     const snippet = formatEmbedSnippet({
       siteKey: createdSite.site_key,
-      scriptSrc: 'https://aurit.us/embed.js',
+      scriptSrc: 'https://babul.us/embed/v1/babulus.js',
+      apiUrl: process.env.NEXT_PUBLIC_BABULUS_API_ENDPOINT,
     });
     try {
       await navigator.clipboard.writeText(snippet);
@@ -186,7 +187,7 @@ export default function SitesPage() {
                   Embed Snippet
                 </div>
                 <pre className="mono" style={{ fontSize: '0.75rem', margin: 0, whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
-                  {formatEmbedSnippet({ siteKey: createdSite.site_key, scriptSrc: 'https://aurit.us/embed.js' })}
+                  {formatEmbedSnippet({ siteKey: createdSite.site_key, scriptSrc: 'https://babul.us/embed/v1/babulus.js', apiUrl: process.env.NEXT_PUBLIC_BABULUS_API_ENDPOINT })}
                 </pre>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

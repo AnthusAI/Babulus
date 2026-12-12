@@ -57,7 +57,7 @@ Embed snippet (after `babulus site create`):
 
 ```html
 <script
-  src="https://YOUR_HOST/embed.js"
+  src="https://babul.us/embed/v1/babulus.js"
   data-babulus-site-key="YOUR_SITE_KEY"
   data-babulus-api="YOUR_API_URL"
   data-babulus-name="Article title"

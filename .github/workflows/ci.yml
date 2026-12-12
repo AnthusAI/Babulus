@@ -87,7 +87,13 @@ jobs:
         working-directory: apps/studio-web
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-        run: npx next build
+        # `npm run build` runs the prebuild step that builds packages/embed.
+        run: npm run build
+      - name: Check the embed is in the Studio's static files
+        working-directory: apps/studio-web
+        run: |
+          test -s public/embed/v1/babulus.js
+          grep -q Babulus public/embed/v1/babulus.js
 
   speech:
     name: Speech and control plane checks

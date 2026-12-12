@@ -6,7 +6,7 @@ Feature: Studio build check in CI
   Scenario: Every pull request builds the Studio
     Given the CI workflow
     Then the "studio-build" job runs on "ubuntu-24.04"
-    And the "studio-build" job runs "npx next build" in "apps/studio-web"
+    And the "studio-build" job runs "npm run build" in "apps/studio-web"
 
   Scenario: The build needs no deployed backend
     Given the CI workflow
