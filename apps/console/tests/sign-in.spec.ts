@@ -10,7 +10,7 @@ function fakeIdToken(email: string): string {
 async function signedIn(page: any) {
   await page.addInitScript(() => {
     localStorage.setItem(
-      'auritus_console_session',
+      'babulus_console_session',
       JSON.stringify({
         email: 'person@example.com',
         accessToken: 'test-access-token',
@@ -79,7 +79,7 @@ test.describe('Google sign-in', () => {
     expect(sent.get('grant_type')).toBe('authorization_code');
     expect(sent.get('code')).toBe('the-code');
     expect(sent.get('code_verifier')).toBe('the-verifier');
-    const session = await page.evaluate(() => JSON.parse(localStorage.getItem('auritus_console_session') || '{}'));
+    const session = await page.evaluate(() => JSON.parse(localStorage.getItem('babulus_console_session') || '{}'));
     expect(session.email).toBe('person@example.com');
     expect(session.accessToken).toBe('real-access-token');
   });
@@ -91,7 +91,7 @@ test.describe('Google sign-in', () => {
     );
     await page.goto('/callback?code=the-code&state=something-else');
     await expect(page.getByText('Authentication Failed')).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem('auritus_console_session'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('babulus_console_session'))).toBeNull();
   });
 
   test('says plainly that a signed-in user who is not an operator yet cannot use the console', async ({ page }) => {

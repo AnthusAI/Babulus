@@ -6,7 +6,7 @@ test.describe('Overview Date Range', () => {
   async function setupSession(page: any) {
     await page.addInitScript(() => {
       localStorage.setItem(
-        'auritus_console_session',
+        'babulus_console_session',
         JSON.stringify({
           email: 'operator@example.com',
           accessToken: 'test-access-token',

@@ -1,4 +1,4 @@
-"""Auritus backend CDK stack: API, DynamoDB mutex, Cognito, Batch fallback, budgets."""
+"""Babulus backend CDK stack: API, DynamoDB mutex, Cognito, Batch fallback, budgets."""
 
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ def bounded_int_context(
 
 
 class BackendStack(Stack):
-    """Cloud backend for Auritus just-in-time TTS generation."""
+    """Cloud backend for Babulus just-in-time TTS generation."""
 
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -251,7 +251,7 @@ class BackendStack(Stack):
         # to its job record. claimed_by is written as f"batch:{jobId}" by
         # _claim_job (router) and independently by the Batch runner itself
         # (worker-image/src/runner.py), so it's unique per Batch job. This
-        # is used instead of reading AURITUS_CONTENT_HASH off the event's
+        # is used instead of reading BABULUS_CONTENT_HASH off the event's
         # container environment overrides, since AWS does not document
         # whether that field reflects per-submission containerOverrides or
         # only the job definition's original (unresolved) environment.
@@ -309,7 +309,7 @@ class BackendStack(Stack):
         #
         # Deliberately NO time_to_live_attribute here, unlike every other
         # table in this stack: cost history must outlive the job records it
-        # is derived from. A future job-retention story (auritus-e45264, not
+        # is derived from. A future job-retention story (not
         # yet implemented) will expire BabulusJobs rows via TTL; if rollups
         # also had a TTL, that retention pass would silently destroy the
         # accounting this story exists to provide. Rollups are retained
@@ -419,7 +419,7 @@ class BackendStack(Stack):
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
                 cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
             ),
-            comment="Auritus audio CDN (signed URLs issued by API)",
+            comment="Babulus audio CDN (signed URLs issued by API)",
         )
 
         user_pool = cognito.UserPool(
@@ -644,7 +644,7 @@ class BackendStack(Stack):
                 allow_headers=[
                     "Authorization",
                     "Content-Type",
-                    "X-Auritus-Site-Key",
+                    "X-Babulus-Site-Key",
                     "Origin",
                 ],
                 allow_methods=[
@@ -929,15 +929,15 @@ class BackendStack(Stack):
                 job_role_arn=job_role.role_arn,
                 environment=[
                     batch.CfnJobDefinition.EnvironmentProperty(
-                        name="AURITUS_API_ENDPOINT",
+                        name="BABULUS_API_ENDPOINT",
                         value=http_api.api_endpoint or "",
                     ),
                     batch.CfnJobDefinition.EnvironmentProperty(
-                        name="AURITUS_JOBS_TABLE",
+                        name="BABULUS_JOBS_TABLE",
                         value=jobs.table_name,
                     ),
                     batch.CfnJobDefinition.EnvironmentProperty(
-                        name="AURITUS_TTS_BACKEND",
+                        name="BABULUS_TTS_BACKEND",
                         value="kokoro",
                     ),
                 ],
@@ -1156,10 +1156,10 @@ class BackendStack(Stack):
             job_queue_arn=job_queue_arn,
             container_overrides=sfn_tasks.BatchContainerOverrides(
                 environment={
-                    "AURITUS_CONTENT_HASH": sfn.JsonPath.string_at("$.content_hash"),
-                    "AURITUS_JOB_TOKEN": sfn.JsonPath.string_at("$.job_token"),
-                    "AURITUS_TTS_BACKEND": sfn.JsonPath.string_at("$.tts_backend"),
-                    "AURITUS_CLAIM_TOKEN": sfn.JsonPath.string_at("$.gate.claim_token"),
+                    "BABULUS_CONTENT_HASH": sfn.JsonPath.string_at("$.content_hash"),
+                    "BABULUS_JOB_TOKEN": sfn.JsonPath.string_at("$.job_token"),
+                    "BABULUS_TTS_BACKEND": sfn.JsonPath.string_at("$.tts_backend"),
+                    "BABULUS_CLAIM_TOKEN": sfn.JsonPath.string_at("$.gate.claim_token"),
                 }
             ),
             result_path="$.batch",

@@ -1,4 +1,4 @@
-"""Step definitions for operator authentication on the Auritus API."""
+"""Step definitions for operator authentication on the Babulus API."""
 
 from __future__ import annotations
 

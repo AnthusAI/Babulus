@@ -102,7 +102,7 @@ def step_publish_wrong_hash(context, voice: str) -> None:
 @when("a site key holder publishes a voice")
 def step_site_key_publishes(context) -> None:
     _router(context).register_site(SITE_KEY)
-    _publish(context, "serious", "c" * 64, headers={"x-auritus-site-key": SITE_KEY})
+    _publish(context, "serious", "c" * 64, headers={"x-babulus-site-key": SITE_KEY})
 
 
 @then("the publish succeeds")
@@ -127,7 +127,7 @@ def _create_voice_job(context, voice: str, backend: str) -> str:
     response = _router(context).call(
         "POST",
         "/jobs",
-        headers={"x-auritus-site-key": SITE_KEY, "origin": "https://example.com"},
+        headers={"x-babulus-site-key": SITE_KEY, "origin": "https://example.com"},
         body={
             "text": "A narrated paragraph.",
             "voice_id": voice,
@@ -279,7 +279,7 @@ def _publish_cli(context, voice: str, *extra: str) -> None:
         return response
 
     with (
-        patch.object(voice_cmd, "AuritusClient", return_value=client),
+        patch.object(voice_cmd, "BabulusClient", return_value=client),
         patch.object(voice_cmd.httpx, "put", side_effect=record_put),
     ):
         context.result = CliRunner().invoke(

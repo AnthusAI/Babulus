@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_PAUSE_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_PAUSE_MARKER,
     DEFAULT_PAUSE_SILENCE_SECONDS,
     parse_voiced_segments,
     split_on_breaks,
@@ -14,7 +14,7 @@ from babulus_speech.tts.breaks import (
 
 def test_split_on_breaks_basic() -> None:
     """Verify split_on_breaks correctly splits on break markers."""
-    text = f"First paragraph.{AURITUS_BREAK_MARKER}Second paragraph."
+    text = f"First paragraph.{BABULUS_BREAK_MARKER}Second paragraph."
     segments = split_on_breaks(text)
     assert segments == ["First paragraph.", "Second paragraph."]
 
@@ -62,8 +62,8 @@ def test_split_on_pauses_ellipsis() -> None:
 
 
 def test_split_on_pauses_explicit_marker() -> None:
-    """Verify split_on_pauses splits on explicit auritus pause marker."""
-    text = f"Hello {AURITUS_PAUSE_MARKER} world"
+    """Verify split_on_pauses splits on explicit babulus pause marker."""
+    text = f"Hello {BABULUS_PAUSE_MARKER} world"
     segments = split_on_pauses(text)
     assert segments == ["Hello", "world"]
 
@@ -82,21 +82,21 @@ def test_default_pause_silence_duration() -> None:
 
 def test_parse_voiced_segments_preserves_pauses() -> None:
     """Verify parse_voiced_segments keeps pause markers inside segment text."""
-    text = f"Hello {AURITUS_PAUSE_MARKER} world"
+    text = f"Hello {BABULUS_PAUSE_MARKER} world"
     segments = parse_voiced_segments(text, "af_heart")
-    assert segments == [("Hello [[auritus:pause]] world", "af_heart")]
+    assert segments == [("Hello [[babulus:pause]] world", "af_heart")]
 
 
 def test_parse_voiced_segments_with_multiple_voices_and_pauses() -> None:
     """Verify parse_voiced_segments switches voices while keeping intra-block pauses."""
     text = (
-        f"Narrator {AURITUS_PAUSE_MARKER} speaking."
-        f"[[auritus:voice:af_bella]]Character — responds."
-        f"[[auritus:voice:reset]]Narrator resumes."
+        f"Narrator {BABULUS_PAUSE_MARKER} speaking."
+        f"[[babulus:voice:af_bella]]Character — responds."
+        f"[[babulus:voice:reset]]Narrator resumes."
     )
     segments = parse_voiced_segments(text, "af_heart")
     assert segments == [
-        ("Narrator [[auritus:pause]] speaking.", "af_heart"),
+        ("Narrator [[babulus:pause]] speaking.", "af_heart"),
         ("Character — responds.", "af_bella"),
         ("Narrator resumes.", "af_heart"),
     ]

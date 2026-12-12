@@ -1,9 +1,9 @@
-Feature: Operator authentication on the Auritus API
+Feature: Operator authentication on the Babulus API
   Operators prove who they are with a Cognito access token issued by the
-  Auritus user pool to the CLI or the web console. The API gateway
+  Babulus user pool to the CLI or the web console. The API gateway
   authorizer and the router both verify that token's signature against the
   user pool's published signing keys, its issuer, its expiry, that it is an
-  access token, that it was issued to an Auritus client, and that its user
+  access token, that it was issued to an Babulus client, and that its user
   is in the operators group. Anyone with a Google account can sign in to the
   pool, so only a person with AWS access can make a user an operator. A worker that
   is not an operator may only touch the one job whose single-use job token

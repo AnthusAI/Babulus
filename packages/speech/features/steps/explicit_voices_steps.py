@@ -27,9 +27,9 @@ def _touch_voice(folder: Path, *names: str) -> None:
 
 
 def _unset_voices_env(context) -> None:
-    previous = os.environ.pop("AURITUS_VOICES", None)
+    previous = os.environ.pop("BABULUS_VOICES", None)
     if previous is not None:
-        context.add_cleanup(os.environ.__setitem__, "AURITUS_VOICES", previous)
+        context.add_cleanup(os.environ.__setitem__, "BABULUS_VOICES", previous)
 
 
 @given('a voices folder containing "{audio}" and "{text}"')
@@ -56,13 +56,13 @@ def step_cwd_contains(context, name: str) -> None:
     context.add_cleanup(os.chdir, previous)
 
 
-@given('AURITUS_VOICES points at a folder containing "{audio}" and "{text}"')
+@given('BABULUS_VOICES points at a folder containing "{audio}" and "{text}"')
 def step_env_folder(context, audio: str, text: str) -> None:
     _unset_voices_env(context)
     folder = _tmpdir(context)
     _touch_voice(folder, audio, text)
-    os.environ["AURITUS_VOICES"] = str(folder)
-    context.add_cleanup(os.environ.pop, "AURITUS_VOICES", None)
+    os.environ["BABULUS_VOICES"] = str(folder)
+    context.add_cleanup(os.environ.pop, "BABULUS_VOICES", None)
     context.env_voices_dir = folder
     context.voices_dir = None
 

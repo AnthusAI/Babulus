@@ -9,8 +9,8 @@ from typing import Any
 
 from babulus_speech.tts.base import TTSBackend
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_PAUSE_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_PAUSE_MARKER,
     DEFAULT_PAUSE_SILENCE_SECONDS,
     parse_voiced_segments,
     split_on_breaks,
@@ -18,8 +18,8 @@ from babulus_speech.tts.breaks import (
 )
 
 __all__ = [
-    "AURITUS_BREAK_MARKER",
-    "AURITUS_PAUSE_MARKER",
+    "BABULUS_BREAK_MARKER",
+    "BABULUS_PAUSE_MARKER",
     "QwenBackend",
     "resolve_qwen_voice",
     "parse_voiced_segments",

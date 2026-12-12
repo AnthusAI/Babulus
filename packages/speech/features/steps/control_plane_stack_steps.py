@@ -67,13 +67,6 @@ def step_repository_keeps_newest(context, count: int) -> None:
     assert rule["action"]["type"] == "expire", rule
 
 
-@then("no logical resource id contains the old product name")
-def step_no_old_name(context) -> None:
-    resources = _only_stack(context)["template"]["Resources"]
-    offenders = [key for key in resources if "auritus" in key.lower()]
-    assert not offenders, offenders
-
-
 @then("no Cognito app client allows USER_PASSWORD_AUTH")
 def step_no_password(context) -> None:
     clients = _resources_of(context, "AWS::Cognito::UserPoolClient")

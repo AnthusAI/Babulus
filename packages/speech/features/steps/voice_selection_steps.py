@@ -10,8 +10,8 @@ from html.parser import HTMLParser
 from behave import given, then, when
 
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_VOICE_RESET_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_VOICE_RESET_MARKER,
     parse_voiced_segments,
 )
 from common_steps import _hash
@@ -47,18 +47,18 @@ class _VoicedDOMExtractor(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         voice = None
         for key, value in attrs:
-            if key == "data-auritus-voice" and value:
+            if key == "data-babulus-voice" and value:
                 voice = value.strip()
                 break
         self._voice_stack.append(voice)
         if voice:
-            self.parts.append(f"[[auritus:voice:{voice}]]")
+            self.parts.append(f"[[babulus:voice:{voice}]]")
 
     def handle_endtag(self, tag: str) -> None:
         if self._voice_stack:
             voice = self._voice_stack.pop()
             if voice:
-                self.parts.append(AURITUS_VOICE_RESET_MARKER)
+                self.parts.append(BABULUS_VOICE_RESET_MARKER)
 
     def handle_data(self, data: str) -> None:
         cleaned = " ".join(data.split())
@@ -72,13 +72,13 @@ def _extract_voiced_dom(html: str) -> str:
     return " ".join(extractor.parts)
 
 
-@given('an embed tag with tts_backend "{backend}" and data-auritus-voice "{voice}"')
+@given('an embed tag with tts_backend "{backend}" and data-babulus-voice "{voice}"')
 def step_embed_with_voice(context, backend: str, voice: str) -> None:
     context.embed_backend = backend
     context.embed_voice = voice
 
 
-@given('an embed tag with tts_backend "{backend}" and no data-auritus-voice attribute')
+@given('an embed tag with tts_backend "{backend}" and no data-babulus-voice attribute')
 def step_embed_without_voice(context, backend: str) -> None:
     context.embed_backend = backend
     context.embed_voice = None
@@ -99,12 +99,12 @@ def step_assert_resolved_voice(context, expected_voice: str) -> None:
 
 
 @given(
-    'an article containing standard text and an element with data-auritus-voice "{voice}"'
+    'an article containing standard text and an element with data-babulus-voice "{voice}"'
 )
 def step_article_with_voice_markup(context, voice: str) -> None:
     context.root_html = (
         f"<article><p>Standard narrative.</p>"
-        f'<blockquote data-auritus-voice="{voice}">Quoted speech.</blockquote>'
+        f'<blockquote data-babulus-voice="{voice}">Quoted speech.</blockquote>'
         f"</article>"
     )
 
@@ -123,7 +123,7 @@ def step_tts_contains_voice_reset(context, marker: str) -> None:
     'TTS text containing standard speech and a marked voice segment "{marked_segment}"'
 )
 def step_given_voiced_tts_text(context, marked_segment: str) -> None:
-    context.tts_text = f"Standard speech {AURITUS_BREAK_MARKER} {marked_segment}"
+    context.tts_text = f"Standard speech {BABULUS_BREAK_MARKER} {marked_segment}"
 
 
 @when('the backend parses voiced segments with default voice "{default_voice}"')

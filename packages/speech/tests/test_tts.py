@@ -130,9 +130,9 @@ def test_parse_voiced_segments() -> None:
     ]
 
     text = (
-        "Opening narrator. [[auritus:break]] "
-        "[[auritus:voice:am_adam]] Lincoln speaking. [[auritus:voice:reset]] "
-        "[[auritus:break]] Closing narrator."
+        "Opening narrator. [[babulus:break]] "
+        "[[babulus:voice:am_adam]] Lincoln speaking. [[babulus:voice:reset]] "
+        "[[babulus:break]] Closing narrator."
     )
     segments = parse_voiced_segments(text, "af_heart")
     assert len(segments) == 3
@@ -224,10 +224,10 @@ def test_require_reference_audio_refuses_a_missing_named_voice(
 
     from babulus_speech.tts.voices import VoiceNotFound, require_reference_audio
 
-    monkeypatch.delenv("AURITUS_VOICES", raising=False)
+    monkeypatch.delenv("BABULUS_VOICES", raising=False)
     defaults = frozenset({"narrator", "default"})
 
-    with pytest.raises(VoiceNotFound, match="'serious'.*AURITUS_VOICES") as no_dir:
+    with pytest.raises(VoiceNotFound, match="'serious'.*BABULUS_VOICES") as no_dir:
         require_reference_audio("serious", default_voice_ids=defaults)
     assert no_dir.value.directory is None
 
@@ -247,7 +247,7 @@ def test_require_reference_audio_lets_default_voices_use_the_stock_voice(
 ) -> None:
     from babulus_speech.tts.voices import require_reference_audio
 
-    monkeypatch.delenv("AURITUS_VOICES", raising=False)
+    monkeypatch.delenv("BABULUS_VOICES", raising=False)
     defaults = frozenset({"narrator", "default"})
     for voice_id in ("", "  ", "default", "narrator", "Narrator"):
         assert require_reference_audio(voice_id, default_voice_ids=defaults) is None

@@ -8,7 +8,7 @@ test.describe('Job Detail Page Error Handling', () => {
     // Set up authentication session before first navigation
     await page.addInitScript(() => {
       localStorage.setItem(
-        'auritus_console_session',
+        'babulus_console_session',
         JSON.stringify({
           email: 'operator@example.com',
           accessToken: 'test-access-token',
@@ -145,7 +145,7 @@ test.describe('Job Detail Page Actions', () => {
     // Set up authentication session before first navigation
     await page.addInitScript(() => {
       localStorage.setItem(
-        'auritus_console_session',
+        'babulus_console_session',
         JSON.stringify({
           email: 'operator@example.com',
           accessToken: 'test-access-token',

@@ -1,4 +1,4 @@
-export const SITE_KEY_HEADER = "X-Auritus-Site-Key";
+export const SITE_KEY_HEADER = "X-Babulus-Site-Key";
 
 export type JobStatus = "pending" | "processing" | "done" | "failed";
 
@@ -19,7 +19,7 @@ export interface CreateJobBody {
   voice_id: string;
 }
 
-export interface AuritusApiClientOptions {
+export interface BabulusApiClientOptions {
   baseUrl: string;
   siteKey: string;
   fetchImpl?: typeof fetch;
@@ -28,12 +28,12 @@ export interface AuritusApiClientOptions {
 /**
  * Thin fetch wrapper for embed job routes.
  */
-export class AuritusApiClient {
+export class BabulusApiClient {
   private readonly baseUrl: string;
   private readonly siteKey: string;
   private readonly fetchImpl: typeof fetch;
 
-  constructor(options: AuritusApiClientOptions) {
+  constructor(options: BabulusApiClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
     this.siteKey = options.siteKey;
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis);
@@ -55,7 +55,7 @@ export class AuritusApiClient {
     });
     if (!response.ok) {
       throw new Error(
-        `Auritus POST /jobs failed: ${response.status} ${await response.text()}`,
+        `Babulus POST /jobs failed: ${response.status} ${await response.text()}`,
       );
     }
     return (await response.json()) as JobRecord;
@@ -85,7 +85,7 @@ export class AuritusApiClient {
     );
     if (!response.ok) {
       throw new Error(
-        `Auritus GET /jobs/${contentHash} failed: ${response.status} ${await response.text()}`,
+        `Babulus GET /jobs/${contentHash} failed: ${response.status} ${await response.text()}`,
       );
     }
     return (await response.json()) as JobRecord;

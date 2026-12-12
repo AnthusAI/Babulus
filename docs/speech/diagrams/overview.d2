@@ -62,8 +62,8 @@ reader: {
   style.font-size: 36
 }
 
-auritus: {
-  label: "Auritus reads\nthe page text"
+babulus: {
+  label: "Babulus reads\nthe page text"
   style.font-size: 36
   style.bold: true
 }
@@ -74,7 +74,7 @@ audio: {
   style.bold: true
 }
 
-page -> auritus
-auritus -> audio: "rendered on demand" {style.font-size: 30}
+page -> babulus
+babulus -> audio: "rendered on demand" {style.font-size: 30}
 audio -> reader {style.bold: true}
 reader -> page: "on the same page" {style.font-size: 30}

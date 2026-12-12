@@ -1,15 +1,15 @@
-/** Break marker inserted for block elements or data-auritus-break. */
-export const AURITUS_BREAK_MARKER = "[[auritus:break]]";
+/** Break marker inserted for block elements or data-babulus-break. */
+export const BABULUS_BREAK_MARKER = "[[babulus:break]]";
 
-/** Pause marker inserted for elements with data-auritus-pause. */
-export const AURITUS_PAUSE_MARKER = "[[auritus:pause]]";
+/** Pause marker inserted for elements with data-babulus-pause. */
+export const BABULUS_PAUSE_MARKER = "[[babulus:pause]]";
 
-/** Reset marker inserted after elements with data-auritus-voice. */
-export const AURITUS_VOICE_RESET_MARKER = "[[auritus:voice:reset]]";
+/** Reset marker inserted after elements with data-babulus-voice. */
+export const BABULUS_VOICE_RESET_MARKER = "[[babulus:voice:reset]]";
 
 /** Format an inline voice marker for a given voice ID. */
 export function formatVoiceMarker(voiceId: string): string {
-  return `[[auritus:voice:${voiceId.trim()}]]`;
+  return `[[babulus:voice:${voiceId.trim()}]]`;
 }
 
 /**
@@ -34,7 +34,7 @@ export async function computeContentHash(
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) {
     throw new Error(
-      "Auritus embed: computing the content hash needs Web Crypto, which browsers only provide in a secure context (HTTPS)",
+      "Babulus embed: computing the content hash needs Web Crypto, which browsers only provide in a secure context (HTTPS)",
     );
   }
   const digest = await subtle.digest(

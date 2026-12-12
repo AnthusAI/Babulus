@@ -1,4 +1,4 @@
-"""Auritus backend CDK stack package."""
+"""Babulus backend CDK stack package."""
 
 from .backend import BackendStack
 

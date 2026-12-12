@@ -1,6 +1,6 @@
-# Babulus speech (imported from Auritus)
+# Babulus speech (imported from Babulus)
 
-This folder documents the speech side of Babulus, which came from the Auritus project. It is imported as is for now; the product name, commands and cloud design change in later milestones. The code is in `packages/speech` (the `babulus-speech` Python distribution), `packages/embed`, `packages/control-plane`, `packages/worker-image`, `packages/construct` and `apps/console`.
+This folder documents the speech side of Babulus, which came from the Babulus project. It is imported as is for now; the product name, commands and cloud design change in later milestones. The code is in `packages/speech` (the `babulus-speech` Python distribution), `packages/embed`, `packages/control-plane`, `packages/worker-image`, `packages/construct` and `apps/console`.
 
 Open-source (MIT) drop-in web embed that just-in-time generates TTS audio of a
 page's content. You choose the open model, its parameters, and where synthesis
@@ -20,9 +20,9 @@ fallback.
 
 ## How it works
 
-![Auritus architecture: the publisher page sends a content hash to Auritus; a local GPU worker handles synthesis first, AWS handles the fallback, and the reader receives a private signed audio URL.](diagrams/rendered/overview.svg)
+![Babulus architecture: the publisher page sends a content hash to Babulus; a local GPU worker handles synthesis first, AWS handles the fallback, and the reader receives a private signed audio URL.](diagrams/rendered/overview.svg)
 
-Auritus is designed for teams that want the convenience of embedded narration
+Babulus is designed for teams that want the convenience of embedded narration
 without handing their page content and model choices to a TTS vendor. The
 browser sends only the content it needs to narrate to infrastructure you
 operate. A local worker can remove cloud GPU cost for ordinary work; AWS Batch
@@ -30,7 +30,7 @@ keeps the experience available when that worker is offline or busy.
 
 ## AWS deployment architecture
 
-![AWS architecture: a publisher origin calls the Auritus API, which coordinates DynamoDB, Step Functions, AWS Batch, private audio storage, and a short-lived playback URL; an optional local worker can claim first.](diagrams/rendered/aws-deployment.svg)
+![AWS architecture: a publisher origin calls the Babulus API, which coordinates DynamoDB, Step Functions, AWS Batch, private audio storage, and a short-lived playback URL; an optional local worker can claim first.](diagrams/rendered/aws-deployment.svg)
 
 The complete component explanation, identity choices, and security-design
 status are in [ARCHITECTURE.md](ARCHITECTURE.md). To regenerate these
@@ -73,13 +73,13 @@ Other programs can synthesize speech offline, with no login, config file or AWS.
 from babulus_speech import SpeechOptions, Voice, synthesize
 
 speech = synthesize(
-    "Welcome to the show. [[auritus:break]] Tonight, something new.",
+    "Welcome to the show. [[babulus:break]] Tonight, something new.",
     Voice.parse("kokoro:af_heart"),
     SpeechOptions(speed=1.1, seed=3),
 )
 speech.wav          # mono 16-bit WAV bytes
 speech.sample_rate  # e.g. 24000
-speech.segments     # one timed Segment per [[auritus:break]] block
+speech.segments     # one timed Segment per [[babulus:break]] block
 speech.provenance   # engine, version, backend, model, voice, options
 speech.request_key  # stable SHA-256 of the request, for caching
 ```
@@ -107,18 +107,18 @@ currently checks Kokoro's cached files; it does not prove successful inference.
 Other real backends report not ready until their offline loading is supported.
 The `fake` backend is simulated and intended for protocol tests.
 
-`request_key` identifies the Auritus request but does not include immutable
+`request_key` identifies the Babulus request but does not include immutable
 snapshot revisions. Consumers caching bridge audio must include both
-`modelRevision` and `extensions["auritus.kokoro"].voiceRevision`, and disable
+`modelRevision` and `extensions["babulus.kokoro"].voiceRevision`, and disable
 reuse when either is unavailable or `cacheDisabledReason` is non-null.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
-| `packages/speech/` | Python distribution `babulus-speech`: local models, the speech bridge and the `babulus` command (`auritus` still works) |
+| `packages/speech/` | Python distribution `babulus-speech`: local models, the speech bridge and the `babulus` command |
 | `packages/control-plane/` | Python CDK backend |
-| `packages/embed/` | TypeScript generator + player (`@anthusai/babulus`; `data-auritus-*` attributes still work) |
+| `packages/embed/` | TypeScript generator + player (`@anthusai/babulus`) |
 | `packages/construct/` | CDK construct for the GPU render fleet (`@anthusai/babulus-construct`) |
 | `packages/worker-image/` | GPU Batch container |
 | `apps/console/` | Operator console |

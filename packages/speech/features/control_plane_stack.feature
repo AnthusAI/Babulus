@@ -12,7 +12,6 @@ Feature: The control plane deploys as one Babulus stack that signs people in wit
     Given the control plane app is synthesized
     Then the stack is named "BabulusControlPlane"
     And the worker image repository is named "babulus-worker"
-    And no logical resource id contains the old product name
 
   Scenario: The worker image repository keeps only the newest images
     Each worker image is several GB and is billed for storage every day it

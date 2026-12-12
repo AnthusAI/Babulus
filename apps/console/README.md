@@ -26,7 +26,7 @@ Open `http://localhost:3000`, not another port: the web console client allows th
 | Variable | Where the value comes from |
 |---|---|
 | `NEXT_PUBLIC_COGNITO_CLIENT_ID` | The `WebConsoleClientId` output of the `BabulusControlPlane` stack. Do not use `UserPoolClientId`, which is the CLI's client and does not allow the console's callback. |
-| `NEXT_PUBLIC_AURITUS_API_ENDPOINT` | The `ApiUrl` output of the same stack, without a trailing slash. |
+| `NEXT_PUBLIC_BABULUS_API_ENDPOINT` | The `ApiUrl` output of the same stack, without a trailing slash. |
 | `NEXT_PUBLIC_AWS_REGION` | `us-east-1`, the default. |
 | `NEXT_PUBLIC_COGNITO_DOMAIN` | Only if you set `cognito_domain_prefix` in the private settings. The default is `babulus-control-plane-auth`. |
 

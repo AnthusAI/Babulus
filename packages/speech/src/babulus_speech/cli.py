@@ -45,7 +45,7 @@ app.add_typer(killswitch_cmd.app, name="killswitch")
 
 @app.callback()
 def main() -> None:
-    """Auritus CLI entrypoint."""
+    """Babulus CLI entrypoint."""
 
 
 if __name__ == "__main__":

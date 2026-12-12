@@ -1,4 +1,4 @@
-"""Tests for the `auritus site` create/list/revoke CLI output and UX."""
+"""Tests for the `babulus site` create/list/revoke CLI output and UX."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def test_site_create_prints_real_site_id_and_site_key() -> None:
         "site_key": "s3cr3t-token-value",
         "label": "my-site",
     }
-    with patch("babulus_speech.commands.site.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.site.BabulusClient", return_value=fake_client):
         result = runner.invoke(
             app, ["site", "create", "--origin", "https://example.com"]
         )
@@ -46,7 +46,7 @@ def test_site_list_prints_real_field_values() -> None:
             "created_at": "2026-09-01T00:00:00Z",
         },
     ]
-    with patch("babulus_speech.commands.site.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.site.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["site", "list"])
     assert result.exit_code == 0, result.output
     assert "site_id=aaa-111" in result.output
@@ -59,7 +59,7 @@ def test_site_list_prints_real_field_values() -> None:
 def test_site_list_empty() -> None:
     fake_client = MagicMock()
     fake_client.list_sites.return_value = []
-    with patch("babulus_speech.commands.site.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.site.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["site", "list"])
     assert result.exit_code == 0, result.output
     assert "(no sites)" in result.output
@@ -67,7 +67,7 @@ def test_site_list_empty() -> None:
 
 def test_site_revoke_calls_api_with_site_id() -> None:
     fake_client = MagicMock()
-    with patch("babulus_speech.commands.site.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.site.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["site", "revoke", "aaa-111"])
     assert result.exit_code == 0, result.output
     fake_client.revoke_site.assert_called_once_with("aaa-111")

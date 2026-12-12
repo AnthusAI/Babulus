@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AuritusApiClient, JobRecord } from "../src/api.js";
+import type { BabulusApiClient, JobRecord } from "../src/api.js";
 import {
   formatDuration,
   mountPlayer,
@@ -36,7 +36,7 @@ describe("mountPlayer pending Play", () => {
     let job: JobRecord = { content_hash: "h", status: "pending" };
     const api = {
       getJob: async () => job,
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
     const played: string[] = [];
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
       this: HTMLMediaElement,
@@ -57,10 +57,10 @@ describe("mountPlayer pending Play", () => {
     });
 
     const pendingEl = host.shadowRoot?.querySelector(
-      ".auritus-pending",
+      ".babulus-pending",
     ) as HTMLDivElement;
     const play = host.shadowRoot?.querySelector(
-      ".auritus-play",
+      ".babulus-play",
     ) as HTMLButtonElement;
     const audio = host.shadowRoot?.querySelector("audio") as HTMLAudioElement;
 
@@ -101,7 +101,7 @@ describe("mountPlayer pending Play", () => {
             }),
           );
         }),
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
     const events: string[] = [];
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => {
       events.push("play");
@@ -122,7 +122,7 @@ describe("mountPlayer pending Play", () => {
       pollIntervalMs: 5,
     });
     (
-      host.shadowRoot?.querySelector(".auritus-play") as HTMLButtonElement
+      host.shadowRoot?.querySelector(".babulus-play") as HTMLButtonElement
     ).click();
 
     await vi.waitFor(() => {
@@ -172,7 +172,7 @@ describe("mountPlayer poll resilience", () => {
           audio_url: "https://example.test/speech.wav",
         } as JobRecord;
       },
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
 
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -186,7 +186,7 @@ describe("mountPlayer poll resilience", () => {
       pollTimeoutMs: 1234,
     });
     (
-      host.shadowRoot?.querySelector(".auritus-play") as HTMLButtonElement
+      host.shadowRoot?.querySelector(".babulus-play") as HTMLButtonElement
     ).click();
 
     await vi.waitFor(() => {
@@ -194,7 +194,7 @@ describe("mountPlayer poll resilience", () => {
     });
     expect(timeouts[0]).toBe(1234);
     const errorEl = host.shadowRoot?.querySelector(
-      ".auritus-error",
+      ".babulus-error",
     ) as HTMLParagraphElement;
     expect(errorEl.hidden).toBe(true);
   });
@@ -214,7 +214,7 @@ describe("mountPlayer poll resilience", () => {
         new Promise<JobRecord>((resolve) => {
           release = resolve;
         }),
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
 
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -227,9 +227,9 @@ describe("mountPlayer poll resilience", () => {
       pollIntervalMs: 5,
     });
     (
-      host.shadowRoot?.querySelector(".auritus-play") as HTMLButtonElement
+      host.shadowRoot?.querySelector(".babulus-play") as HTMLButtonElement
     ).click();
-    host.dispatchEvent(new Event("auritus-dispose"));
+    host.dispatchEvent(new Event("babulus-dispose"));
     release({
       content_hash: "h",
       status: "done",
@@ -282,7 +282,7 @@ describe("mountPlayer duration fetch", () => {
     };
     const api = {
       getJob: async () => job,
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
     const loadCalls: HTMLMediaElement[] = [];
     vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(
       function (this: HTMLMediaElement) {
@@ -325,7 +325,7 @@ describe("mountPlayer native controls handoff", () => {
     };
     const api = {
       getJob: async () => job,
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
 
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -339,7 +339,7 @@ describe("mountPlayer native controls handoff", () => {
     });
 
     const pendingEl = host.shadowRoot?.querySelector(
-      ".auritus-pending",
+      ".babulus-pending",
     ) as HTMLDivElement;
     const audio = host.shadowRoot?.querySelector("audio") as HTMLAudioElement;
 
@@ -359,7 +359,7 @@ describe("mountPlayer native controls handoff", () => {
     };
     const api = {
       getJob: async () => job,
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
 
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -396,7 +396,7 @@ describe("mountPlayer native controls handoff", () => {
     const job: JobRecord = { content_hash: "failed-hash", status: "failed" };
     const api = {
       getJob: async () => job,
-    } as unknown as AuritusApiClient;
+    } as unknown as BabulusApiClient;
 
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -410,10 +410,10 @@ describe("mountPlayer native controls handoff", () => {
     });
 
     const pendingEl = host.shadowRoot?.querySelector(
-      ".auritus-pending",
+      ".babulus-pending",
     ) as HTMLDivElement;
     const errorEl = host.shadowRoot?.querySelector(
-      ".auritus-error",
+      ".babulus-error",
     ) as HTMLParagraphElement;
     const audio = host.shadowRoot?.querySelector("audio") as HTMLAudioElement;
 

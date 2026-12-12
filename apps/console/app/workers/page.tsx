@@ -98,7 +98,7 @@ export default function WorkersPage() {
 
           <div style={{ background: '#21180f', color: '#f4eddd', padding: '1rem', borderRadius: '4px', marginBottom: '1rem' }}>
             <div style={{ color: '#aaa', fontSize: '0.75rem', marginBottom: '0.3rem' }}>CLI Command to run local worker:</div>
-            <code className="mono" style={{ fontSize: '0.85rem' }}>auritus worker</code>
+            <code className="mono" style={{ fontSize: '0.85rem' }}>babulus worker</code>
           </div>
 
           <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', lineHeight: 1.5 }}>
