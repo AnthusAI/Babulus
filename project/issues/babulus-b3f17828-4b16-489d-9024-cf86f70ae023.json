@@ -3,17 +3,25 @@
   "title": "Retire Auritus from anth.us (Anth.us-web) and feature Babulus",
   "description": "In the Anth.us-web repository, remove Auritus from the platform page, the featured solutions and the DOM code, and feature Babulus instead.\n\nStatus: PR in progress (PR link to be added).",
   "type": "task",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": "babulus-37246288-ed41-4829-a547-c9ce3d4f8d73",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e7ac5a21-cfba-4a4a-a523-70f10a83f7b1",
+      "author": "home",
+      "text": "Done Dec 12: https://github.com/AnthusAI/Anth.us-web/pull/195 merged and live. anth.us home and /ai-solutions/ show Babulus where Auritus was, and Auritus no longer appears on either. The deploy-time render did not purge CloudFront, so I invalidated the five changed paths (a Papyrus gap to raise in the Papyrus session). Left for Ryan: (1) Babulus has no logo mark, so its card shows none; (2) the card shows the existing 'Planned' chip, while babul.us says 'Join waitlist'; (3) /platform/auritus/ answers 404, not a redirect, as it did before; (4) the render reports two orphan files at platform/babulus/ (index.html, index.md), which were not deleted, by rule.",
+      "created_at": "2026-12-12T11:25:05.421478Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T09:06:43.680628Z",
-  "updated_at": "2026-12-12T09:06:43.779322Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T11:25:05.445451Z",
+  "closed_at": "2026-12-12T11:25:05.445410Z",
   "agent": {
     "platform": "claude-code",
     "model": "claude-sonnet-5-5",

@@ -19,9 +19,17 @@
       "type": "blocked-by"
     }
   ],
-  "comments": [],
+  "comments": [
+    {
+      "id": "9c224045-9e29-47ff-ac5f-8030d2cb0018",
+      "author": "home",
+      "text": "Code done Dec 12: https://github.com/AnthusAI/Machines-on-Machines/pull/529, merged into MoM develop. It is OFF until web/narration.json has both siteKey and api; empty means no script and no mount. When set, story and post pages get the babul.us script in head_extra and a player mount in the article header. MoM sends no CSP, so nothing needs allowing. To turn it on, after PR 32 deploys: sign in at babul.us, create a site for MoM under Narration (allowed origins: https://machines-on-machines.anth.us), choose the voice (Ryan's open decision; af_heart is the default), then put the site key and the API URL (BabulusControlPlane ApiUrl output) in web/narration.json in a MoM PR. Whether cloud generation is on for MoM is still Ryan's decision; with it off, stories narrate only while a local worker runs.",
+      "created_at": "2026-12-12T11:25:05.581953Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T09:06:44.982934Z",
-  "updated_at": "2026-12-12T09:06:45.158832Z",
+  "updated_at": "2026-12-12T11:25:05.582131Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
