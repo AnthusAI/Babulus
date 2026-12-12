@@ -129,7 +129,7 @@ export default function SitesPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '1.5rem' }}>
         <div>
           <h1 style={{ fontSize: '2rem', marginBottom: '0.4rem' }}>Site Keys</h1>
-          <p style={{ color: 'var(--ink-muted)' }}>Manage embed site keys for publishing Auritus clips on your sites.</p>
+          <p style={{ color: 'var(--ink-muted)' }}>Manage embed site keys for publishing Babulus clips on your sites.</p>
         </div>
       </div>
 

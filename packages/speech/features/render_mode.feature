@@ -2,10 +2,10 @@ Feature: Batch render mode
   A host's own cloud deployment (the SpeechRenderer construct) runs the worker
   image in render mode. It reads one request, speaks it with the speech
   library, and writes the audio and its metadata where the host asked. It
-  never talks to the Auritus API.
+  never talks to the Babulus API.
 
   Scenario: A render request writes speech and its metadata
-    Given a render request for "Hello there. [[auritus:break]] Welcome." with voice "fake:plain"
+    Given a render request for "Hello there. [[babulus:break]] Welcome." with voice "fake:plain"
     When the renderer runs
     Then it exits successfully
     And the output has "speech.wav" as mono WAV audio

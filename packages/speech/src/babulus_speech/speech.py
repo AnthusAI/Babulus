@@ -6,7 +6,7 @@ This is the library surface other programs embed (Apricity is the first)::
 
     speech = synthesize("Welcome to the show.", Voice.parse("kokoro:af_heart"))
     speech.wav            # mono 16-bit WAV bytes
-    speech.segments       # one timed Segment per [[auritus:break]] block
+    speech.segments       # one timed Segment per [[babulus:break]] block
     speech.request_key    # stable cache key for this exact request
 
 It needs no login, config file or AWS: only the chosen backend's own
@@ -98,7 +98,7 @@ class SpeechOptions:
 
 @dataclass(frozen=True)
 class Segment:
-    """One ``[[auritus:break]]``-delimited block and where it sits in the audio.
+    """One ``[[babulus:break]]``-delimited block and where it sits in the audio.
 
     :param text: The block's text, markers removed.
     :param voice: Voice id the block was spoken with.
@@ -139,7 +139,7 @@ def _options_dict(options: SpeechOptions) -> dict[str, Any]:
 def _request_key(text: str, voice: Voice, options: SpeechOptions, model: str) -> str:
     canonical = json.dumps(
         {
-            "engine": "auritus",
+            "engine": "babulus",
             "backend": voice.backend,
             "model": model,
             "voice": voice.id,
@@ -156,7 +156,7 @@ def _request_key(text: str, voice: Voice, options: SpeechOptions, model: str) ->
 def request_key(text: str, voice: Voice, options: SpeechOptions | None = None) -> str:
     """Stable SHA-256 identifying exactly what :func:`synthesize` would make.
 
-    It covers the text, backend, model, voice and options, and not the Auritus
+    It covers the text, backend, model, voice and options, and not the Babulus
     version, so upgrades keep caches warm unless the model changes. It never
     loads a model.
 
@@ -205,15 +205,15 @@ def synthesize(
 ) -> Speech:
     """Speak ``text`` offline and return audio with timing and provenance.
 
-    Each ``[[auritus:break]]`` block is synthesized separately and joined with
+    Each ``[[babulus:break]]`` block is synthesized separately and joined with
     the standard break silence, which is what makes segment timings exact.
-    Inline ``[[auritus:voice:<id>]]`` markers switch voice between blocks.
+    Inline ``[[babulus:voice:<id>]]`` markers switch voice between blocks.
 
-    :param text: Text to speak, optionally with Auritus markers.
+    :param text: Text to speak, optionally with Babulus markers.
     :param voice: Backend and voice.
     :param options: Speaking options (defaults if omitted).
     :param voices_dir: Folder of reference voices for cloning backends; see
-        :func:`babulus_speech.tts.voices.voices_directory` (``$AURITUS_VOICES`` if
+        :func:`babulus_speech.tts.voices.voices_directory` (``$BABULUS_VOICES`` if
         omitted).
     :returns: The synthesized speech.
     :raises ValueError: If ``text`` has nothing to speak or the backend is
@@ -294,7 +294,7 @@ def synthesize(
         duration=cursor / params.framerate,
         segments=tuple(segments),
         provenance={
-            "engine": "auritus",
+            "engine": "babulus",
             "version": __version__,
             "backend": backend.name,
             "model": model,

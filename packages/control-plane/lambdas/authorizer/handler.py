@@ -1,7 +1,7 @@
-"""API Gateway HTTP API Lambda authorizer for Auritus operator routes.
+"""API Gateway HTTP API Lambda authorizer for Babulus operator routes.
 
 Admits a request only when its bearer token is a Cognito access token that
-``auritus_operator_auth`` verifies: RS256 signature against the user pool
+``babulus_operator_auth`` verifies: RS256 signature against the user pool
 JWKS, exact issuer, unexpired, ``token_use`` of ``access``, and a
 ``client_id`` from ``ALLOWED_CLIENT_IDS``.
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from auritus_operator_auth import (
+from babulus_operator_auth import (
     OperatorTokenError,
     bearer_token,
     verify_operator_token,

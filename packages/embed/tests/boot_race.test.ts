@@ -16,13 +16,13 @@ describe("overlapping boot", () => {
   beforeEach(() => {
     dom = new JSDOM(
       `<!DOCTYPE html><html><body>
-        <div class="auritus-player-host"></div>
+        <div class="babulus-player-host"></div>
         <article class="example-article"><p>Hello speech.</p></article>
         <div
-          data-auritus-site-key="demo-site-key"
-          data-auritus-api="https://api.test"
-          data-auritus-root=".example-article"
-          data-auritus-player-host=".auritus-player-host"
+          data-babulus-site-key="demo-site-key"
+          data-babulus-api="https://api.test"
+          data-babulus-root=".example-article"
+          data-babulus-player-host=".babulus-player-host"
         ></div>
       </body></html>`,
       { url: "https://aurit.us/examples/basic" },
@@ -53,15 +53,15 @@ describe("overlapping boot", () => {
     vi.stubGlobal("fetch", fetchImpl);
 
     const element = document.querySelector(
-      "[data-auritus-site-key]",
+      "[data-babulus-site-key]",
     ) as HTMLElement;
     const first = boot({ element });
     const second = boot({ element });
     await Promise.all([first, second]);
 
-    const hosts = document.querySelectorAll(".auritus-root");
+    const hosts = document.querySelectorAll(".babulus-root");
     expect(hosts.length).toBe(1);
-    const play = hosts[0]?.shadowRoot?.querySelector(".auritus-play");
+    const play = hosts[0]?.shadowRoot?.querySelector(".babulus-play");
     expect(play).toBeTruthy();
   });
 
@@ -71,20 +71,20 @@ describe("overlapping boot", () => {
       vi.fn(async () => pendingResponse()),
     );
     const mountPoint = document.querySelector(
-      ".auritus-player-host",
+      ".babulus-player-host",
     ) as HTMLElement;
     let playersAttached = 0;
     const observer = new dom.window.MutationObserver((records) => {
       for (const record of records) {
         playersAttached += Array.from(record.addedNodes).filter(
-          (node) => (node as HTMLElement).className === "auritus-root",
+          (node) => (node as HTMLElement).className === "babulus-root",
         ).length;
       }
     });
     observer.observe(mountPoint, { childList: true });
 
     const element = document.querySelector(
-      "[data-auritus-site-key]",
+      "[data-babulus-site-key]",
     ) as HTMLElement;
     await Promise.all([boot({ element }), boot({ element })]);
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -103,13 +103,13 @@ describe("overlapping boot", () => {
       })),
     );
     const element = document.querySelector(
-      "[data-auritus-site-key]",
+      "[data-babulus-site-key]",
     ) as HTMLElement;
     await expect(boot({ element })).rejects.toThrow("content_hash_mismatch");
 
     const errorEl = document
-      .querySelector(".auritus-root")
-      ?.shadowRoot?.querySelector(".auritus-error") as HTMLElement;
+      .querySelector(".babulus-root")
+      ?.shadowRoot?.querySelector(".babulus-error") as HTMLElement;
     expect(errorEl.hidden).toBe(false);
     expect(errorEl.textContent).toBe(
       "Narration is unavailable right now. Please try again later.",

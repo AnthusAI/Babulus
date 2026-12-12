@@ -9,8 +9,8 @@ from typing import Any
 
 from babulus_speech.tts.base import TTSBackend
 from babulus_speech.tts.breaks import (
-    AURITUS_BREAK_MARKER,
-    AURITUS_PAUSE_MARKER,
+    BABULUS_BREAK_MARKER,
+    BABULUS_PAUSE_MARKER,
     DEFAULT_PAUSE_SILENCE_SECONDS,
     parse_voiced_segments,
     split_on_breaks,
@@ -18,8 +18,8 @@ from babulus_speech.tts.breaks import (
 )
 
 __all__ = [
-    "AURITUS_BREAK_MARKER",
-    "AURITUS_PAUSE_MARKER",
+    "BABULUS_BREAK_MARKER",
+    "BABULUS_PAUSE_MARKER",
     "KokoroBackend",
     "parse_voiced_segments",
     "resolve_kokoro_voice",
@@ -103,7 +103,7 @@ class KokoroBackend(TTSBackend):
         Two layers of splitting happen here, for different reasons:
 
         1. Block splitting (split_on_breaks): the embed generator marks
-           paragraph/heading/etc. boundaries with AURITUS_BREAK_MARKER. Each
+           paragraph/heading/etc. boundaries with BABULUS_BREAK_MARKER. Each
            block is synthesized separately so a real silence gap can be
            inserted between them -- otherwise a heading reads flush against
            the paragraph that follows it.
@@ -162,7 +162,7 @@ class KokoroBackend(TTSBackend):
         """Generate via PyTorch kokoro (fallback for non-Apple).
 
         Same two-layer split as the MLX path (see _generate_mlx): blocks on
-        AURITUS_BREAK_MARKER for real pauses, segments from KPipeline's own
+        BABULUS_BREAK_MARKER for real pauses, segments from KPipeline's own
         generator within each block for Kokoro's internal length limit.
         """
         import torch
@@ -222,7 +222,7 @@ class KokoroBackend(TTSBackend):
 def _join_with_silence(blocks: list, sample_rate: int) -> Any:
     """Concatenate per-block audio arrays with a silence gap between them.
 
-    :param blocks: One numpy array per AURITUS_BREAK_MARKER-delimited block,
+    :param blocks: One numpy array per BABULUS_BREAK_MARKER-delimited block,
         in order. Never empty (callers raise before this is called otherwise).
     :param sample_rate: Sample rate the blocks were generated at.
     :returns: A single concatenated array; the type matches ``blocks``'

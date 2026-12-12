@@ -1,7 +1,7 @@
-"""Test user pool and operator token minting for Auritus specs.
+"""Test user pool and operator token minting for Babulus specs.
 
 Generates one RSA signing key for a test Cognito user pool, publishes its
-public half as the pool's JWKS to ``auritus_operator_auth``, and mints
+public half as the pool's JWKS to ``babulus_operator_auth``, and mints
 access tokens signed by it (or deliberately forged, expired, or otherwise
 invalid tokens) so specs exercise real signature verification.
 """
@@ -32,13 +32,13 @@ OPERATOR_AUTH_LAYER_PATH = (
 if str(OPERATOR_AUTH_LAYER_PATH) not in sys.path:
     sys.path.insert(0, str(OPERATOR_AUTH_LAYER_PATH))
 
-import auritus_operator_auth  # noqa: E402
+import babulus_operator_auth  # noqa: E402
 
 TEST_USER_POOL_ID = "example-user-pool"
 OTHER_USER_POOL_ID = "other-user-pool"
-TEST_CLI_CLIENT_ID = "auritus-test-cli-client"
-TEST_CONSOLE_CLIENT_ID = "auritus-test-console-client"
-TEST_SIGNING_KEY_ID = "auritus-test-signing-key"
+TEST_CLI_CLIENT_ID = "babulus-test-cli-client"
+TEST_CONSOLE_CLIENT_ID = "babulus-test-console-client"
+TEST_SIGNING_KEY_ID = "babulus-test-signing-key"
 TEST_OPERATOR_SUB = "operator-sub-0001"
 
 _pool_private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -86,8 +86,8 @@ def install_test_user_pool() -> None:
     """Point the operator verifier at the test user pool and its JWKS."""
     os.environ["USER_POOL_ID"] = TEST_USER_POOL_ID
     os.environ["ALLOWED_CLIENT_IDS"] = f"{TEST_CLI_CLIENT_ID},{TEST_CONSOLE_CLIENT_ID}"
-    issuer = auritus_operator_auth.user_pool_issuer(TEST_USER_POOL_ID)
-    auritus_operator_auth._jwk_clients[issuer] = TEST_POOL_JWK_CLIENT
+    issuer = babulus_operator_auth.user_pool_issuer(TEST_USER_POOL_ID)
+    babulus_operator_auth._jwk_clients[issuer] = TEST_POOL_JWK_CLIENT
 
 
 def operator_access_token(
@@ -117,7 +117,7 @@ def operator_access_token(
     issued_at = now - 7200 if expired else now
     claims = {
         "sub": TEST_OPERATOR_SUB,
-        "iss": auritus_operator_auth.user_pool_issuer(user_pool_id),
+        "iss": babulus_operator_auth.user_pool_issuer(user_pool_id),
         "client_id": client_id,
         "token_use": token_use,
         "scope": "openid email profile",

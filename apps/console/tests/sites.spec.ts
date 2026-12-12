@@ -7,7 +7,7 @@ test.describe('Sites Page', () => {
     // Set up authentication session before first navigation
     await page.addInitScript(() => {
       localStorage.setItem(
-        'auritus_console_session',
+        'babulus_console_session',
         JSON.stringify({
           email: 'operator@example.com',
           accessToken: 'test-access-token',
@@ -24,7 +24,7 @@ test.describe('Sites Page', () => {
     // regardless of API origin: a bare relative pattern resolves against
     // playwright.config.ts's baseURL (localhost:3000) only, so it silently
     // stops matching -- and the real fetchSites() call goes out live and
-    // unmocked -- the moment NEXT_PUBLIC_AURITUS_API_ENDPOINT points
+    // unmocked -- the moment NEXT_PUBLIC_BABULUS_API_ENDPOINT points
     // anywhere else (e.g. a real deployed API in .env.local). Every other
     // spec file in this directory already uses this **-prefixed convention
     // for exactly this reason.

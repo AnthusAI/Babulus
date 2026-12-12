@@ -1,5 +1,5 @@
 Feature: Pluggable TTS backends
-  Auritus workers select a TTS backend per job so Higgs and Qwen prove the
+  Babulus workers select a TTS backend per job so Higgs and Qwen prove the
   abstraction.
 
   @integration
@@ -123,7 +123,7 @@ Feature: Pluggable TTS backends
       | and then I got fired. |
 
   Scenario: Explicit pause marker is segmented without phonetic leakage
-    Given a speech text "Hello [[auritus:pause]] world"
+    Given a speech text "Hello [[babulus:pause]] world"
     When the speech text is segmented on pauses
     Then the resulting pause segments are:
       | segment |

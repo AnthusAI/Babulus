@@ -1,4 +1,4 @@
-# Self-hosting Auritus
+# Self-hosting Babulus
 
 Run the CDK backend in your AWS account, authenticate operators with Cognito
 email and password, and serve audio from your stack while using the open-source
@@ -13,12 +13,12 @@ CLI and embed.
 
 Optional: a Google Cloud OAuth 2.0 client if you want Google as a Cognito
 external IdP for hosted UI or future flows. It is not required for
-`auritus login`.
+`babulus login`.
 
 ## 1. Google OAuth client (optional Cognito IdP)
 
 Skip this section if operators only use native pool users and
-`auritus login --username`.
+`babulus login --username`.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create an OAuth
    client of type **Web application**.
@@ -31,13 +31,13 @@ Skip this section if operators only use native pool users and
 ## 2. Deploy the backend
 
 ```bash
-cd /path/to/Auritus/cli
+cd packages/speech
 pip install -e ".[dev]"
-auritus deploy
+babulus deploy
 ```
 
-`auritus deploy` runs CDK against `cdk/` and writes API endpoints, Cognito ids,
-and table names into the local Auritus config file.
+`babulus deploy` runs CDK against `cdk/` and writes API endpoints, Cognito ids,
+and table names into the local Babulus config file.
 
 Context knobs (optional):
 
@@ -47,7 +47,7 @@ Context knobs (optional):
 - `retention_days` — job/audio retention window in days; see
   [Job and audio retention](#job-and-audio-retention) below
 
-`auritus deploy` itself does not accept arbitrary `--context` flags today, so
+`babulus deploy` itself does not accept arbitrary `--context` flags today, so
 to set any of the knobs above (including `retention_days`) either add them to
 the `"context"` object in `cdk/cdk.json` (persists across every future
 deploy), or run CDK directly instead of through the wrapper:
@@ -57,7 +57,7 @@ cd cdk
 npx --yes aws-cdk@2 deploy BabulusControlPlane --context retention_days=90
 ```
 
-(`Makefile`'s `synth-cdk` target and `cli/src/auritus/commands/deploy.py` both
+(`Makefile`'s `synth-cdk` target and `packages/speech/src/babulus_speech/commands/deploy.py` both
 invoke CDK this same way — `npx --yes aws-cdk@2 ...` — so this is the
 project's normal path to CDK, just with an extra `--context` flag the wrapper
 doesn't expose.)
@@ -72,7 +72,7 @@ deletes them on its own.
 This default is deliberate, not an oversight: every DynamoDB table in this
 stack uses `RemovalPolicy.RETAIN` and the audio bucket is
 `auto_delete_objects=False`, so a self-hosting operator who upgrades to a
-version of Auritus with this feature does not silently start losing data
+version of Babulus with this feature does not silently start losing data
 they never asked to expire. Retention is opt-in.
 
 To enable it, set `retention_days` to a positive integer (days) via one of
@@ -98,7 +98,7 @@ Two things to know before enabling this in production:
   `ttl` elapses.
 - **An expired page re-triggers generation, and re-incurs GPU cost.** Once
   a job record and/or its audio has expired and been swept, a reader who
-  visits the page again causes Auritus to synthesize the clip from
+  visits the page again causes Babulus to synthesize the clip from
   scratch — the same GPU (or local worker) cost as the first time it was
   generated. Retention is a storage-cost/privacy tradeoff against that
   regeneration cost, not a free cleanup: an operator with high-traffic,
@@ -121,17 +121,17 @@ a file) and uses it for subsequent `babulus site`, `babulus worker`, and
 ## 4. Register a site and embed
 
 ```bash
-auritus site create --origin https://your.publisher.domain
-auritus player snippet --site-key <key>
+babulus site create --origin https://your.publisher.domain
+babulus player snippet --site-key <key>
 ```
 
-Paste the snippet into your site. Point `data-auritus-api` at your API Gateway
+Paste the snippet into your site. Point `data-babulus-api` at your API Gateway
 URL if it differs from the default hosted endpoint.
 
 ## 5. Run a local GPU worker (recommended)
 
 ```bash
-auritus worker
+babulus worker
 ```
 
 A worker on your hardware usually wins the claim race and avoids Batch GPU cost.
@@ -142,7 +142,7 @@ not baked into public images).
 
 - Set an AWS Budgets daily threshold in CDK context so Batch disables when spend
   spikes.
-- Use `auritus killswitch disable` for an immediate operator stop.
+- Use `babulus killswitch disable` for an immediate operator stop.
 - Monitor per-site quota errors in API logs if embed traffic grows.
 
 ## Amplify site (optional)
@@ -155,7 +155,7 @@ embed assets from your CDN.
 
 | Symptom | Check |
 | --- | --- |
-| `auritus login` fails (wrong password, user missing) | User exists in the pool, password is correct, app client allows `USER_PASSWORD_AUTH`, local config has pool id and client id from deploy |
+| `babulus login` fails (wrong password, user missing) | User exists in the pool, password is correct, app client allows `USER_PASSWORD_AUTH`, local config has pool id and client id from deploy |
 | Embed 403 on job create | Site key, allowed origin, quota |
 | Audio never ready | Worker logs, Batch queue state, Step Functions execution |
 | Batch never runs | Queue disabled by budget or kill switch |

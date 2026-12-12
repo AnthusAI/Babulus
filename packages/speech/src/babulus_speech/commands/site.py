@@ -1,10 +1,10 @@
-"""auritus site create/list/revoke commands."""
+"""babulus site create/list/revoke commands."""
 
 from __future__ import annotations
 
 import typer
 
-from babulus_speech.api import AuritusApiError, AuritusClient
+from babulus_speech.api import BabulusApiError, BabulusClient
 from babulus_speech.embed import format_embed_snippet
 
 app = typer.Typer(help="Manage site keys for embed snippets.")
@@ -19,9 +19,9 @@ def create(
 ) -> None:
     """Mint a site key and print the embed snippet."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         site = client.create_site(origin=origin, name=name)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     site_key = site.get("site_key") or site.get("key")
@@ -44,9 +44,9 @@ def create(
 def list_sites() -> None:
     """List site keys."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         sites = client.list_sites()
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     if not sites:
@@ -74,9 +74,9 @@ def revoke(
 ) -> None:
     """Revoke a site key."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         client.revoke_site(site_id)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     typer.secho(f"Revoked {site_id}", fg=typer.colors.GREEN)

@@ -1,4 +1,4 @@
-"""auritus player helper command."""
+"""babulus player helper command."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""In-process router Lambda harness for Auritus specs.
+"""In-process router Lambda harness for Babulus specs.
 
 Starts a moto mock scoped to the scenario, creates uniquely named jobs and
 sites tables and an audio bucket, points the router's environment at them,

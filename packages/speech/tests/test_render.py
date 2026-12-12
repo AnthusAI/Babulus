@@ -20,7 +20,7 @@ def test_render_writes_speech_and_metadata_to_s3() -> None:
         "output": "s3://host-bucket/voice-renders/job-1",
     }
 
-    assert main({"AURITUS_RENDER_REQUEST": json.dumps(request)}) == 0
+    assert main({"BABULUS_RENDER_REQUEST": json.dumps(request)}) == 0
 
     keys = {
         o["Key"]
@@ -46,7 +46,7 @@ def test_render_failure_writes_error_json_to_s3() -> None:
     s3.create_bucket(Bucket="host-bucket")
     request = {"text": "", "voice": "fake:plain", "output": "s3://host-bucket/r/2"}
 
-    assert main({"AURITUS_RENDER_REQUEST": json.dumps(request)}) == 1
+    assert main({"BABULUS_RENDER_REQUEST": json.dumps(request)}) == 1
 
     error = json.loads(
         s3.get_object(Bucket="host-bucket", Key="r/2/error.json")["Body"].read()

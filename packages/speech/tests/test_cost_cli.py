@@ -1,4 +1,4 @@
-"""Tests for the `auritus cost` CLI output and UX."""
+"""Tests for the `babulus cost` CLI output and UX."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from typer.testing import CliRunner
 
-from babulus_speech.api import AuritusApiError
+from babulus_speech.api import BabulusApiError
 from babulus_speech.cli import app
 
 runner = CliRunner()
@@ -24,7 +24,7 @@ def test_cost_summary_prints_total_with_separate_lines() -> None:
             "avoided_cost_usd": Decimal("10.1234"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["cost"])
     assert result.exit_code == 0, result.output
     assert "GPU Cost: $123.4567" in result.output
@@ -44,7 +44,7 @@ def test_cost_summary_formats_to_four_decimal_places() -> None:
             "avoided_cost_usd": Decimal("0.001"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["cost"])
     assert result.exit_code == 0, result.output
     # Verify exact 4-decimal formatting
@@ -64,7 +64,7 @@ def test_cost_summary_with_site_filter() -> None:
             "avoided_cost_usd": Decimal("2"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["cost", "--site", "site-123"])
     assert result.exit_code == 0, result.output
     fake_client.get_costs.assert_called_once_with(
@@ -83,7 +83,7 @@ def test_cost_summary_with_date_range() -> None:
             "avoided_cost_usd": Decimal("2"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(
             app, ["cost", "--from", "2026-01-01", "--to", "2026-01-31"]
         )
@@ -123,7 +123,7 @@ def test_cost_daily_prints_one_row_per_day() -> None:
             "avoided_cost_usd": Decimal("3.5000"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["cost", "--daily"])
     assert result.exit_code == 0, result.output
     # Check for daily row headers
@@ -158,7 +158,7 @@ def test_cost_empty_result_prints_message() -> None:
             "local_duration_seconds": Decimal("0"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["cost"])
     assert result.exit_code == 0, result.output
     assert "No cost data for this range" in result.output
@@ -175,7 +175,7 @@ def test_cost_with_all_filters() -> None:
             "avoided_cost_usd": Decimal("2"),
         },
     }
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(
             app,
             [
@@ -197,10 +197,10 @@ def test_cost_with_all_filters() -> None:
 def test_cost_api_error_prints_to_stderr() -> None:
     """API errors should print to stderr in red and exit 1."""
     fake_client = MagicMock()
-    fake_client.get_costs.side_effect = AuritusApiError(
+    fake_client.get_costs.side_effect = BabulusApiError(
         "GET /admin/costs failed: 401 Unauthorized"
     )
-    with patch("babulus_speech.commands.cost.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.cost.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["cost"])
     assert result.exit_code == 1
     assert "GET /admin/costs failed: 401 Unauthorized" in result.output
@@ -247,7 +247,7 @@ def test_job_show_includes_cost_fields() -> None:
         "avoided_cost_usd": Decimal("0.0000"),
         "avoided_cost_basis": "batch_job",
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "show", "--hash", "abc123"])
     assert result.exit_code == 0, result.output
     assert "gpu_cost_usd=5.1234" in result.output
@@ -284,7 +284,7 @@ def test_job_show_omits_avoided_cost_for_batch_job() -> None:
         "avoided_cost_usd": Decimal("0.0000"),
         "avoided_cost_basis": "batch_job",
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "show", "--hash", "abc123"])
     assert result.exit_code == 0, result.output
     # avoided_cost_usd should NOT be in the output for batch_job
@@ -320,7 +320,7 @@ def test_job_show_includes_avoided_cost_for_local_job() -> None:
         "avoided_cost_usd": Decimal("5.1234"),
         "avoided_cost_basis": "local",
     }
-    with patch("babulus_speech.commands.job.AuritusClient", return_value=fake_client):
+    with patch("babulus_speech.commands.job.BabulusClient", return_value=fake_client):
         result = runner.invoke(app, ["job", "show", "--hash", "local123"])
     assert result.exit_code == 0, result.output
     # avoided_cost_usd SHOULD be in the output for local job

@@ -1,10 +1,10 @@
-"""Cognito operator access-token verification shared by Auritus Lambdas.
+"""Cognito operator access-token verification shared by Babulus Lambdas.
 
 The API Gateway authorizer and the router both call
 :func:`verify_operator_token`. A token passes only when its RS256 signature
 verifies against the user pool's published JWKS, its issuer is exactly the
 configured user pool, it has not expired, it is an access token, and it was
-issued to one of the allowed Auritus app clients. Missing configuration
+issued to one of the allowed Babulus app clients. Missing configuration
 denies every token.
 """
 

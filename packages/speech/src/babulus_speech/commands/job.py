@@ -1,10 +1,10 @@
-"""auritus job list/show/delete/regenerate/retry commands."""
+"""babulus job list/show/delete/regenerate/retry commands."""
 
 from __future__ import annotations
 
 import typer
 
-from babulus_speech.api import AuritusApiError, AuritusClient
+from babulus_speech.api import BabulusApiError, BabulusClient
 
 app = typer.Typer(help="Inspect and manage generation jobs.")
 
@@ -19,9 +19,9 @@ def list_jobs(
 ) -> None:
     """List recent jobs."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         result = client.list_jobs(status=status, limit=limit, next_token=next_token)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     jobs = result.get("jobs") or []
@@ -39,7 +39,7 @@ def list_jobs(
     if returned_next_token:
         typer.echo()
         typer.secho(
-            f"Next page: auritus job list --next-token {returned_next_token}",
+            f"Next page: babulus job list --next-token {returned_next_token}",
             fg=typer.colors.BLUE,
         )
 
@@ -57,9 +57,9 @@ def show_job(
 ) -> None:
     """Show full details for one job."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         job = client.get_admin_job(content_hash)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
 
@@ -88,9 +88,9 @@ def delete_job(
     if not yes and not typer.confirm(f"Delete job {content_hash}?"):
         raise typer.Exit(code=0)
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         client.delete_job(content_hash)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     typer.secho(f"Deleted {content_hash}", fg=typer.colors.GREEN)
@@ -102,9 +102,9 @@ def regenerate_job(
 ) -> None:
     """Force regeneration of a job, even if content is unchanged."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         client.regenerate_job(content_hash)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     typer.secho(f"Regeneration started for {content_hash}", fg=typer.colors.GREEN)
@@ -131,14 +131,14 @@ def purge_jobs(
         raise typer.Exit(code=1)
 
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         preview = client.bulk_delete_jobs(
             site_id=site,
             status=status,
             older_than_days=older_than_days,
             dry_run=True,
         )
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
 
@@ -160,7 +160,7 @@ def purge_jobs(
             older_than_days=older_than_days,
             dry_run=False,
         )
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
 
@@ -178,9 +178,9 @@ def retry_job(
 ) -> None:
     """Retry a failed job, or release a stuck claim."""
     try:
-        client = AuritusClient()
+        client = BabulusClient()
         client.retry_job(content_hash, force=force)
-    except AuritusApiError as exc:
+    except BabulusApiError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     typer.secho(f"Retry started for {content_hash}", fg=typer.colors.GREEN)

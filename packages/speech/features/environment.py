@@ -1,4 +1,4 @@
-"""Behave hooks for Auritus feature specs."""
+"""Behave hooks for Babulus feature specs."""
 
 from __future__ import annotations
 
@@ -10,12 +10,12 @@ from behave.fixture import fixture
 
 def before_all(context) -> None:
     """Record repo root and whether integration tests are enabled."""
-    context.integration = os.environ.get("AURITUS_INTEGRATION", "").lower() in (
+    context.integration = os.environ.get("BABULUS_INTEGRATION", "").lower() in (
         "1",
         "true",
         "yes",
     )
-    context.aws_integration = os.environ.get("AURITUS_AWS_INTEGRATION", "").lower() in (
+    context.aws_integration = os.environ.get("BABULUS_AWS_INTEGRATION", "").lower() in (
         "1",
         "true",
         "yes",
@@ -41,9 +41,9 @@ def before_scenario(context, scenario) -> None:
     context.add_cleanup(scratch.cleanup)
     context.scenario_root = scratch.name
     if "integration" in scenario.effective_tags and not context.integration:
-        scenario.skip("Set AURITUS_INTEGRATION=1 to run integration scenarios")
+        scenario.skip("Set BABULUS_INTEGRATION=1 to run integration scenarios")
     if "aws" in scenario.effective_tags and not context.aws_integration:
-        scenario.skip("Set AURITUS_AWS_INTEGRATION=1 to run AWS scenarios")
+        scenario.skip("Set BABULUS_AWS_INTEGRATION=1 to run AWS scenarios")
 
 
 def after_feature(context, feature) -> None:

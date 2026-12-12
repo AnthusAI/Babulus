@@ -1,4 +1,4 @@
-"""Canonical Auritus content hash, shared by the API and operator scripts.
+"""Canonical Babulus content hash, shared by the API and operator scripts.
 
 The content hash identifies a narration job: the SHA-256 of the normalized
 text, the resolved voice ID, and the TTS backend joined by NUL characters.

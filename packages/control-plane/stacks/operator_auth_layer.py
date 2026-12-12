@@ -1,6 +1,6 @@
 """Lambda layer carrying Cognito operator token verification.
 
-The layer holds PyJWT, cryptography, and ``auritus_operator_auth``. Both the
+The layer holds PyJWT, cryptography, and ``babulus_operator_auth``. Both the
 API authorizer and the router import it. Bundling runs ``pip`` locally for
 the Lambda platform (manylinux x86_64, CPython 3.11) so synth does not need
 Docker; it falls back to the CDK Python bundling image when local pip fails.
@@ -79,7 +79,7 @@ def build_operator_auth_layer(scope: Construct) -> lambda_.LayerVersion:
         scope,
         "OperatorAuthLayer",
         layer_version_name="BabulusControlPlane-OperatorAuth",
-        description="PyJWT, cryptography, and Auritus operator token verification",
+        description="PyJWT, cryptography, and Babulus operator token verification",
         compatible_runtimes=[runtime],
         compatible_architectures=[lambda_.Architecture.X86_64],
         code=lambda_.Code.from_asset(

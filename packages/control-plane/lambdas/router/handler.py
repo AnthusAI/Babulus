@@ -1,4 +1,4 @@
-"""HTTP API router Lambda for Auritus job and site-key routes."""
+"""HTTP API router Lambda for Babulus job and site-key routes."""
 
 from __future__ import annotations
 
@@ -16,14 +16,14 @@ from decimal import Decimal
 from typing import Any
 
 import boto3
-from auritus_content_hash import content_hash as compute_content_hash
-from auritus_content_hash import (
+from babulus_content_hash import content_hash as compute_content_hash
+from babulus_content_hash import (
     VIDEO_OUTPUT_OPTIONS,
     normalize_text,
     resolve_voice_id,
 )
-from auritus_content_hash import video_content_hash as compute_video_hash
-from auritus_operator_auth import (
+from babulus_content_hash import video_content_hash as compute_video_hash
+from babulus_operator_auth import (
     OperatorTokenError,
     bearer_token,
     verify_operator_token,
@@ -83,7 +83,7 @@ DEFAULT_COST_RANGE_DAYS = 31
 # Job kinds. A job with no ``kind`` is a speech job.
 JOB_KINDS = ("speech", "video")
 # Execution-only render options: accepted, but not part of a video job's
-# identity (see ``auritus_content_hash.VIDEO_OUTPUT_OPTIONS``).
+# identity (see ``babulus_content_hash.VIDEO_OUTPUT_OPTIONS``).
 VIDEO_EXECUTION_OPTIONS = ("workers", "framePattern")
 # A video job's script and timeline travel inside its record; larger inputs
 # are refused rather than truncated.
@@ -324,10 +324,10 @@ def _require_operator(headers: dict[str, str]) -> None:
 def _check_job_token(headers: dict[str, str], content_hash: str) -> bool:
     """Return whether the request has the token belonging to a job.
 
-    Checks both the ``X-Auritus-Job-Token`` header and the ``Authorization:
+    Checks both the ``X-Babulus-Job-Token`` header and the ``Authorization:
     Bearer <token>`` header for the job token.
     """
-    token = headers.get("x-auritus-job-token", "") or bearer_token(headers)
+    token = headers.get("x-babulus-job-token", "") or bearer_token(headers)
     if not token:
         return False
     item = _jobs.get_item(Key={"content_hash": content_hash}).get("Item")
@@ -348,7 +348,7 @@ def _job_token_matches(item: dict[str, Any] | None, token: str) -> bool:
 
 
 def _site_from_headers(headers: dict[str, str]) -> dict[str, Any]:
-    site_key = headers.get("x-auritus-site-key", "").strip()
+    site_key = headers.get("x-babulus-site-key", "").strip()
     if not site_key:
         raise PermissionError("site_key_required")
     result = _sites.query(
@@ -509,7 +509,7 @@ def _compute_avoided_cost(
 ) -> tuple[Decimal, str]:
     """Compute a local job's counterfactual "avoided cost".
 
-    Auritus exists so a publisher can run synthesis on their own GPU and
+    Babulus exists so a publisher can run synthesis on their own GPU and
     pay AWS nothing for it. This estimates what that same synthesis would
     have cost had the Batch fallback won the race instead of the local
     worker.
@@ -1636,7 +1636,7 @@ def _redeem_token(
     content_hash: str, body: dict[str, Any], headers: dict[str, str]
 ) -> dict[str, Any]:
     """Validate a job token and return job details plus a bearer token."""
-    token = body.get("job_token") or headers.get("x-auritus-job-token", "")
+    token = body.get("job_token") or headers.get("x-babulus-job-token", "")
     if not token:
         raise ValueError("job_token required")
     item = _jobs.get_item(Key={"content_hash": content_hash}).get("Item")
@@ -1891,15 +1891,15 @@ def _alert_session(body: dict[str, Any]) -> dict[str, Any]:
     if not SES_FROM_ADDRESS or SES_FROM_ADDRESS == "babulus@example.com":
         return _response(200, {"sent": False, "reason": "ses_not_configured"})
     subject = (
-        "Auritus worker session expiring soon"
+        "Babulus worker session expiring soon"
         if kind == "warning"
-        else "Auritus worker session expired"
+        else "Babulus worker session expired"
     )
     action = "renew soon" if kind == "warning" else "re-authenticate now"
     body_text = (
-        f"The Auritus local worker on {machine or 'an unknown machine'} reports "
+        f"The Babulus local worker on {machine or 'an unknown machine'} reports "
         f"that its operator session is {'near expiry' if kind == 'warning' else 'expired'}. "
-        f"Run `auritus login` to {action} and resume unattended operation."
+        f"Run `babulus login` to {action} and resume unattended operation."
     )
     try:
         _ses.send_email(
@@ -1999,7 +1999,7 @@ def _get_admin_costs(
     ``batch_telemetry`` on every job completion -- never the jobs table.
     See ``_get_admin_overview`` above for the defect class this
     deliberately avoids: a size-limited ``Scan`` over jobs silently misses
-    recent data as the table grows (auritus-294fa6).
+    recent data as the table grows.
 
     Query shape depends on whether ``site_id`` is given, because the
     rollup table's key (partition ``site_id``, sort ``date``) is built for

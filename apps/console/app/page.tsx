@@ -55,7 +55,7 @@ export default function DashboardOverviewPage() {
 
   // Recent Jobs table + avg generation latency -- both unscoped, mount-only.
   // /admin/overview has no date concept (a capped scan(Limit=100), the same
-  // defect class as auritus-294fa6), so avg_duration_seconds is a live
+  // defect class as the router's overview scan), so avg_duration_seconds is a live
   // snapshot, not scoped to the date-range picker below.
   useEffect(() => {
     async function loadJobs() {
@@ -77,7 +77,7 @@ export default function DashboardOverviewPage() {
 
   // Range-scoped aggregates -- refetches whenever the selected date range
   // changes. Backed by /admin/costs, which already supports from/to over
-  // the pre-aggregated AuritusCostRollups table.
+  // the pre-aggregated BabulusCostRollups table.
   useEffect(() => {
     if (!range) return;
     async function loadRange() {

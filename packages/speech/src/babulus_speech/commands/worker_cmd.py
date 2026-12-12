@@ -1,4 +1,4 @@
-"""auritus worker command (local GPU daemon)."""
+"""babulus worker command (local GPU daemon)."""
 
 from __future__ import annotations
 

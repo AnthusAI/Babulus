@@ -47,7 +47,7 @@ export default function Header() {
       <div className="console-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBlock: '1rem' }}>
         <Link href="/" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
           <span style={{ fontFamily: 'Georgia, serif', fontSize: '1.4rem', fontWeight: 700 }}>
-            Auritus
+            Babulus
           </span>
           <span style={{ color: 'var(--accent)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
             Console

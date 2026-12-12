@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 from behave import given, then, when
 from typer.testing import CliRunner
 
-from babulus_speech.api import AuritusApiError
+from babulus_speech.api import BabulusApiError
 from babulus_speech.cli import app
 from babulus_speech.worker import daemon
 from babulus_speech.worker import video as video_mod
@@ -141,7 +141,7 @@ def step_renderer_slow(context) -> None:
 
 @given("the API refuses the claim renewal during the render")
 def step_renewal_refused(context) -> None:
-    _client(context).renew_claim.side_effect = AuritusApiError(
+    _client(context).renew_claim.side_effect = BabulusApiError(
         "claim lost", status_code=409
     )
     context.heartbeat = 0.05
@@ -184,7 +184,7 @@ def _run(context, *, video=None, json_output=False):
 
     with (
         patch.object(daemon, "load_config", return_value=_config(context)),
-        patch.object(daemon, "AuritusClient", return_value=client),
+        patch.object(daemon, "BabulusClient", return_value=client),
         patch.object(daemon, "get_backend", return_value=backend),
         patch.object(daemon.httpx, "put", side_effect=record_put),
         patch.object(daemon.time, "sleep", return_value=None),
@@ -389,7 +389,7 @@ def step_check_passes(context) -> None:
     assert context.toolchain.ffmpeg == "/spec/ffmpeg"
 
 
-# ---- real render (opt in with AURITUS_INTEGRATION=1) -------------------------
+# ---- real render (opt in with BABULUS_INTEGRATION=1) -------------------------
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 

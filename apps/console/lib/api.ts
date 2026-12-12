@@ -1,4 +1,4 @@
-/** Admin API client for Auritus monitoring and queue control. */
+/** Admin API client for Babulus monitoring and queue control. */
 
 import { getAuthorizationHeader, NOT_OPERATOR_MESSAGE } from './auth';
 
@@ -81,7 +81,7 @@ export interface CostSummary {
   reconciliation?: ReconciliationDay[];
 }
 
-const API_BASE = (process.env.NEXT_PUBLIC_AURITUS_API_ENDPOINT || '').replace(/\/+$/, '');
+const API_BASE = (process.env.NEXT_PUBLIC_BABULUS_API_ENDPOINT || '').replace(/\/+$/, '');
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${path}`;

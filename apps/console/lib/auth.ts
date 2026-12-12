@@ -14,7 +14,7 @@ export interface Session {
   expiresAt: number;
 }
 
-const SESSION_STORAGE_KEY = 'auritus_console_session';
+const SESSION_STORAGE_KEY = 'babulus_console_session';
 
 export function getStoredSession(): Session | null {
   if (typeof window === 'undefined') return null;

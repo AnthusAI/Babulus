@@ -18,7 +18,7 @@ RUNNER_PATH = (
     / "runner.py"
 )
 BATCH_ENVIRONMENT = {
-    "API_URL": "https://api.auritus.test",
+    "API_URL": "https://api.babulus.test",
     "JOB_HASH": "finished-job-hash",
     "JOB_TOKEN": "revoked-worker-token",
     "AWS_BATCH_JOB_ID": "spec-batch-job",
@@ -33,7 +33,7 @@ def _load_runner():
     return module
 
 
-@given("the Auritus API reports the worker token for the job as not found")
+@given("the Babulus API reports the worker token for the job as not found")
 def step_token_not_found(context) -> None:
     context.worker_requests = []
 
