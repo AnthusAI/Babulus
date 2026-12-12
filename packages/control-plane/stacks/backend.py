@@ -431,13 +431,45 @@ class BackendStack(Stack):
             "BabulusAudioCdn",
             default_behavior=cloudfront.BehaviorOptions(
                 # CloudFront's origin access control: the bucket stays private
-                # and only this distribution may read it.
-                origin=origins.S3BucketOrigin.with_origin_access_control(audio_bucket),
+                # and only this distribution may read it. The helper adds a
+                # whole-bucket read grant to any bucket it can edit. Handing
+                # it a reference to the bucket that cannot be edited keeps
+                # that grant out, and the scoped grant below replaces it.
+                origin=origins.S3BucketOrigin.with_origin_access_control(
+                    s3.Bucket.from_bucket_attributes(
+                        self,
+                        "BabulusAudioCdnOriginRef",
+                        bucket_name=audio_bucket.bucket_name,
+                        bucket_regional_domain_name=audio_bucket.bucket_regional_domain_name,
+                    )
+                ),
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
                 cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
                 response_headers_policy=immutable_cache,
             ),
             comment="Babulus audio CDN (permanent links issued by API)",
+        )
+        # The CDN may read only finished audio and video. The content store
+        # (voice reference clips, video inputs) must never be reachable here.
+        audio_bucket.add_to_resource_policy(
+            iam.PolicyStatement(
+                actions=["s3:GetObject"],
+                principals=[iam.ServicePrincipal("cloudfront.amazonaws.com")],
+                resources=[
+                    audio_bucket.arn_for_objects("audio/*"),
+                    audio_bucket.arn_for_objects("video/*"),
+                ],
+                conditions={
+                    "StringEquals": {
+                        "AWS:SourceArn": self.format_arn(
+                            service="cloudfront",
+                            region="",
+                            resource="distribution",
+                            resource_name=distribution.distribution_id,
+                        )
+                    }
+                },
+            )
         )
 
         user_pool = cognito.UserPool(

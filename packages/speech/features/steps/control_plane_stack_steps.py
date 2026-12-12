@@ -107,3 +107,17 @@ def step_cors_patch(context) -> None:
     apis = _resources_of(context, "AWS::ApiGatewayV2::Api")
     assert apis
     assert "PATCH" in apis[0]["Properties"]["CorsConfiguration"]["AllowMethods"]
+
+
+@then("the CDN may read only the audio and video prefixes of the audio bucket")
+def step_cdn_scoped_grant(context) -> None:
+    grants = [
+        statement
+        for policy in _resources_of(context, "AWS::S3::BucketPolicy")
+        for statement in policy["Properties"]["PolicyDocument"]["Statement"]
+        if statement.get("Principal") == {"Service": "cloudfront.amazonaws.com"}
+    ]
+    assert len(grants) == 1, grants
+    resources = grants[0]["Resource"]
+    suffixes = sorted(item["Fn::Join"][1][-1] for item in resources)
+    assert suffixes == ["/audio/*", "/video/*"], suffixes

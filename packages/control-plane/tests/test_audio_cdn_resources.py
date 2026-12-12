@@ -98,3 +98,20 @@ def test_links_are_cached_for_a_year_as_immutable() -> None:
             }
         },
     )
+
+
+def test_cdn_may_read_only_audio_and_video_prefixes() -> None:
+    """The CloudFront grant covers audio/* and video/* and nothing else."""
+    template = _synth_template()
+
+    grants = [
+        statement
+        for policy in template.find_resources("AWS::S3::BucketPolicy").values()
+        for statement in policy["Properties"]["PolicyDocument"]["Statement"]
+        if statement.get("Principal") == {"Service": "cloudfront.amazonaws.com"}
+    ]
+    assert len(grants) == 1, grants
+    resources = grants[0]["Resource"]
+    assert isinstance(resources, list) and len(resources) == 2, resources
+    suffixes = sorted(item["Fn::Join"][1][-1] for item in resources)
+    assert suffixes == ["/audio/*", "/video/*"], suffixes
