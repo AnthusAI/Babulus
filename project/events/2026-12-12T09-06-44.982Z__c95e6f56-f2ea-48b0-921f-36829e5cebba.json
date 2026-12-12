@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "c95e6f56-f2ea-48b0-921f-36829e5cebba",
+  "issue_id": "babulus-63b268d6-5875-4dde-99f0-8e656e6d48fb",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:44.982Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "MoM pages: embed script tag, CSP and player mount",
+    "description": "In the Machines-on-Machines repository (AnthusAI/Machines-on-Machines): add the script tag and the Content-Security-Policy changes in web/hooks.py (head_extra), and mount the player in the article header.\n\nBlocked by the embed script being hosted on babul.us and by the narration API.\n\nOpen questions for Ryan\n- Which voice does MoM use: Kokoro af_heart (works now), or a cloned voice such as Ryan's own (needs a published reference clip)?",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

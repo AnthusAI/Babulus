@@ -1,0 +1,25 @@
+{
+  "id": "babulus-b1db4a26-6435-45cf-b741-eaa6b2ef3c68",
+  "title": "Paying account and cloud switch for video jobs",
+  "description": "Video jobs carry no site today, so the fallback gate refuses them. Give them a paying account and a cloud switch the gate can check.\n\nOpen questions for Ryan\n- Cloud switch for video: organization level or per site?",
+  "type": "task",
+  "status": "backlog",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:46.407219Z",
+  "updated_at": "2026-12-12T09:06:46.458449Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

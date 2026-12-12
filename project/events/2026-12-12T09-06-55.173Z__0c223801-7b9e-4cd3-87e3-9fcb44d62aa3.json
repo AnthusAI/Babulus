@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "0c223801-7b9e-4cd3-87e3-9fcb44d62aa3",
+  "issue_id": "babulus-409a986f-d80e-4184-a809-3161236dce0e",
+  "event_type": "state_transition",
+  "occurred_at": "2026-12-12T09:06:55.173Z",
+  "actor_id": "home",
+  "payload": {
+    "from_status": "open",
+    "to_status": "backlog"
+  }
+}
