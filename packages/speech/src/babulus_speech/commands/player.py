@@ -20,7 +20,7 @@ def player(
     name: str = typer.Option("", "--name", help="Clip name"),
     byline: str = typer.Option("", "--byline", help="Clip byline"),
     script_src: str = typer.Option(
-        "https://aurit.us/embed.js", "--script-src", help="Embed script URL"
+        "https://babul.us/embed/v1/babulus.js", "--script-src", help="Embed script URL"
     ),
 ) -> None:
     """Print a ready-to-paste embed snippet when no subcommand is given."""

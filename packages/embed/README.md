@@ -8,7 +8,7 @@ content hash, and play audio when the job completes.
 Publish artifacts are built to `dist/`. For local development:
 
 ```bash
-cd embed
+cd packages/embed
 npm install
 npm run build
 ```
@@ -19,13 +19,20 @@ After `babulus site create`, add the script to your page:
 
 ```html
 <script
-  src="https://aurit.us/embed.js"
+  src="https://babul.us/embed/v1/babulus.js"
   data-babulus-site-key="YOUR_SITE_KEY"
   data-babulus-api="YOUR_API_URL"
   data-babulus-name="Article title"
   data-babulus-byline="By Author"
 ></script>
 ```
+
+babul.us serves the built script at `https://babul.us/embed/v1/babulus.js`. The
+`v1` in the path is the embed's major version, so a breaking change ships under
+a new path and pages on `v1` keep working. The script is cached for five
+minutes. Set `data-babulus-api` to your narration API: without it the embed
+falls back to the script's own origin, which is babul.us and has no narration
+API.
 
 The player mounts immediately after the script tag unless
 `data-babulus-player-host` points at another element (CSS selector).
