@@ -98,7 +98,8 @@ def test_create_job_bad_origin(router_resources: dict[str, object]) -> None:
         ),
         None,
     )
-    assert response["statusCode"] == 201
+    assert response["statusCode"] == 403
+    assert router_resources["response_body"](response)["error"] == "origin_not_allowed"
 
 
 def test_create_job_bad_site_key(router_resources: dict[str, object]) -> None:

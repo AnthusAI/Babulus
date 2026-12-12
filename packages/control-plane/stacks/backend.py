@@ -411,15 +411,33 @@ class BackendStack(Stack):
             lifecycle_rules=lifecycle_rules,
         )
 
+        # Files are keyed by content hash and never change, so browsers and
+        # the CDN may keep them for a year.
+        immutable_cache = cloudfront.ResponseHeadersPolicy(
+            self,
+            "BabulusAudioImmutableCache",
+            custom_headers_behavior=cloudfront.ResponseCustomHeadersBehavior(
+                custom_headers=[
+                    cloudfront.ResponseCustomHeader(
+                        header="Cache-Control",
+                        value="public, max-age=31536000, immutable",
+                        override=True,
+                    )
+                ]
+            ),
+        )
         distribution = cloudfront.Distribution(
             self,
             "BabulusAudioCdn",
             default_behavior=cloudfront.BehaviorOptions(
-                origin=origins.S3BucketOrigin(audio_bucket),
+                # CloudFront's origin access control: the bucket stays private
+                # and only this distribution may read it.
+                origin=origins.S3BucketOrigin.with_origin_access_control(audio_bucket),
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
                 cache_policy=cloudfront.CachePolicy.CACHING_OPTIMIZED,
+                response_headers_policy=immutable_cache,
             ),
-            comment="Babulus audio CDN (signed URLs issued by API)",
+            comment="Babulus audio CDN (permanent links issued by API)",
         )
 
         user_pool = cognito.UserPool(

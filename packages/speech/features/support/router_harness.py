@@ -112,6 +112,7 @@ def start_router(context) -> RouterHarness:
             "JOBS_TABLE": jobs_table,
             "SITES_TABLE": sites_table,
             "AUDIO_BUCKET": audio_bucket,
+            "CLOUDFRONT_DOMAIN": "audio.example.com",
             "AWS_DEFAULT_REGION": "us-east-1",
         },
     )
