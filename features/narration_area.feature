@@ -14,6 +14,8 @@ Feature: The Narration area in the babul.us web app
       Given a site with the key "k-123" and the API "https://api.example.test"
       When the embed snippet is written
       Then the snippet loads "https://babul.us/embed/v1/babulus.js"
+    And the snippet has no attribute "data-babulus-name"
+    And the snippet has no attribute "data-babulus-byline"
       And the snippet has the attribute "data-babulus-site-key" set to "k-123"
       And the snippet has the attribute "data-babulus-api" set to "https://api.example.test"
       And the snippet has no attribute "data-babulus-voice"

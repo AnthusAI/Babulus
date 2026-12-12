@@ -149,6 +149,11 @@ export function SiteDetailView({ siteId }: { siteId: string }) {
             <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs" data-testid="embed-snippet">
               {snippet}
             </pre>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Each page's title and its site's host are used as the narration's name and byline. To set them for one page,
+              add <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">data-babulus-name</code> and{" "}
+              <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">data-babulus-byline</code>.
+            </p>
             <div className="mt-2">
               <CopyButton text={snippet} label="Copy snippet" />
             </div>

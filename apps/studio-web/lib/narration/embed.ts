@@ -18,8 +18,12 @@ export type EmbedSnippetParams = {
 };
 
 export function formatEmbedSnippet(params: EmbedSnippetParams): string {
-  const { siteKey, name = "", byline = "", scriptSrc = EMBED_SCRIPT_SRC, apiUrl = "", voiceId } = params;
+  const { siteKey, name, byline, scriptSrc = EMBED_SCRIPT_SRC, apiUrl = "", voiceId } = params;
   const apiAttribute = apiUrl ? `\n  data-babulus-api="${apiUrl}"` : "";
   const voiceAttribute = voiceId && voiceId !== DEFAULT_VOICE_ID ? `\n  data-babulus-voice="${voiceId}"` : "";
-  return `<script\n  src="${scriptSrc}"\n  data-babulus-site-key="${siteKey}"${apiAttribute}${voiceAttribute}\n  data-babulus-name="${name}"\n  data-babulus-byline="${byline}"\n></script>`;
+  // The embed falls back to the page's title for the name and the page's host for the byline, so they are only written
+  // when given.
+  const nameAttribute = name ? `\n  data-babulus-name="${name}"` : "";
+  const bylineAttribute = byline ? `\n  data-babulus-byline="${byline}"` : "";
+  return `<script\n  src="${scriptSrc}"\n  data-babulus-site-key="${siteKey}"${apiAttribute}${voiceAttribute}${nameAttribute}${bylineAttribute}\n></script>`;
 }

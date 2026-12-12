@@ -156,7 +156,9 @@ export function Operations() {
                   {workers.waitingForLocal.length}
                 </Badge>
               </CardTitle>
-              <CardDescription>Start one with `babulus worker`.</CardDescription>
+              <CardDescription>
+                Start one with <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">babulus worker</code>.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {workers.waitingForLocal.length === 0 ? (
@@ -237,7 +239,11 @@ export function Operations() {
             <div>
               <div className="text-sm font-medium">
                 AWS Batch GPU queue{" "}
-                <Badge variant={queueState === "ENABLED" ? "outline" : "destructive"} data-testid="queue-state">
+                <Badge
+                  variant="outline"
+                  className={queueState === "ENABLED" ? "border-emerald-600/30 bg-emerald-100 text-emerald-900" : "border-amber-600/40 bg-amber-100 text-amber-900"}
+                  data-testid="queue-state"
+                >
                   {queueState}
                 </Badge>
               </div>
