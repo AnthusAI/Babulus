@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "82c1db70-afb9-4eca-a169-61efd4993664",
+  "issue_id": "babulus-b3f17828-4b16-489d-9024-cf86f70ae023",
+  "event_type": "comment_added",
+  "occurred_at": "2026-12-12T11:25:05.421Z",
+  "actor_id": "home",
+  "payload": {
+    "comment_id": "e7ac5a21-cfba-4a4a-a523-70f10a83f7b1",
+    "comment_author": "home"
+  }
+}

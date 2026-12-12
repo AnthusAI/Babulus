@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "event_id": "53d0cd2e-a01f-42b1-aa61-ad5b7554b35d",
+  "issue_id": "babulus-b3f17828-4b16-489d-9024-cf86f70ae023",
+  "event_type": "state_transition",
+  "occurred_at": "2026-12-12T11:25:05.445Z",
+  "actor_id": "home",
+  "payload": {
+    "from_status": "in_progress",
+    "to_status": "closed"
+  }
+}

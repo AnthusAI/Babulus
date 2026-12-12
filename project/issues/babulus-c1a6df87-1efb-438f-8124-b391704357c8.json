@@ -3,17 +3,25 @@
   "title": "Narration API: permanent audio links, origin check, babul.us sign-in tokens",
   "description": "Three changes to the narration API.\n1. Permanent audio links served through the existing CloudFront distribution, keyed by content hash.\n2. Check allowed_origins against the Origin header on the public job calls (today allowed_origins is stored but never enforced).\n3. Accept babul.us user-pool tokens through API Gateway's JWT authorizer, and remove the control plane's own user pool.\n\nNote: the plan recommended one sign-in across babul.us and the control plane, and Ryan said the recommendations mostly make sense. This is not marked as decided.\n\nOpen questions for Ryan\n- Confirm one sign-in (babul.us user pool tokens accepted by the control plane, control plane's own user pool removed)?",
   "type": "task",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": "babulus-6f8a595b-046b-4b04-8394-9fc1c5b98946",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f0b2a8ce-9611-464b-b305-8ca07e59bff4",
+      "author": "home",
+      "text": "Done Dec 12. https://github.com/AnthusAI/Babulus/pull/36: permanent CloudFront links (audio/<hash>.wav, video/<hash>.mp4, cached as immutable); CloudFront may read only audio/* and video/* (OAC, scoped bucket policy), so store/ voice clips and video inputs stay private; site-key calls from an Origin not in allowed_origins get 403 origin_not_allowed (calls with no Origin header, such as CLI and scripts, are allowed). https://github.com/AnthusAI/Babulus/pull/37: one sign-in. The narration API trusts the babul.us user pool via API Gateway's JWT authorizer; the control plane's own user pool, domain, Google IdP, clients and authorizer Lambda are removed; babulus login and the local worker use the babul.us token. A new spec, local_worker_one_sign_in.feature, proves the worker lists, claims, renews, uploads and completes with it. Both are merged into PR 32's branch. Ryan's post-deploy steps are on babulus-4bd6de.",
+      "created_at": "2026-12-12T11:25:05.513165Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-12T09:06:43.990403Z",
-  "updated_at": "2026-12-12T09:06:43.990433Z",
-  "closed_at": null,
+  "updated_at": "2026-12-12T11:25:05.536471Z",
+  "closed_at": "2026-12-12T11:25:05.536443Z",
   "agent": {
     "platform": "claude-code",
     "model": "claude-sonnet-5-5",
