@@ -34,3 +34,10 @@ Feature: The control plane deploys as one Babulus stack that signs people in wit
     Then the route "PATCH /sites/{id}" requires the operator authorizer
     And the route "GET /sites" requires the operator authorizer
     And the API allows the PATCH method from a browser
+
+  Scenario: The CDN can read finished audio and video but not the content store
+    The content store holds voice reference clips and video inputs. Those
+    must never be reachable through the CDN, so CloudFront's read grant on
+    the bucket names only the audio and video prefixes.
+    Given the control plane app is synthesized
+    Then the CDN may read only the audio and video prefixes of the audio bucket

@@ -42,7 +42,7 @@ _sfn = boto3.client("stepfunctions")
 JOBS_TABLE = os.environ["JOBS_TABLE"]
 SITES_TABLE = os.environ["SITES_TABLE"]
 AUDIO_BUCKET = os.environ["AUDIO_BUCKET"]
-CLOUDFRONT_DOMAIN = os.environ.get("CLOUDFRONT_DOMAIN", "")
+CLOUDFRONT_DOMAIN = os.environ["CLOUDFRONT_DOMAIN"]
 FALLBACK_STATE_MACHINE_ARN = os.environ.get("FALLBACK_STATE_MACHINE_ARN", "")
 FALLBACK_SECONDS = int(os.environ.get("FALLBACK_SECONDS", "900"))
 DAILY_SITE_QUOTA = int(os.environ.get("DAILY_SITE_QUOTA", "100"))
@@ -363,7 +363,35 @@ def _site_from_headers(headers: dict[str, str]) -> dict[str, Any]:
     site = items[0]
     if site.get("disabled"):
         raise PermissionError("site_disabled")
+    _require_allowed_origin(site, headers)
     return site
+
+
+def _normalize_origin(origin: str) -> str:
+    """Return an origin in the form used to compare it (lower case, no slash)."""
+    return origin.strip().lower().rstrip("/")
+
+
+def _require_allowed_origin(site: dict[str, Any], headers: dict[str, str]) -> None:
+    """Reject a browser request from an origin the site has not registered.
+
+    Browsers always send ``Origin`` on cross-origin calls and page scripts
+    cannot change it. Server-to-server callers (the CLI, workers, scripts)
+    send none; they are not browsers, hold the site key, and are let through.
+    A request that does carry an origin must match one of the site's
+    ``allowed_origins`` exactly, so a site with none registered accepts no
+    browser origin.
+
+    :param site: The site record.
+    :param headers: Lower-cased request headers.
+    :raises PermissionError: ``origin_not_allowed`` for an unregistered origin.
+    """
+    origin = _normalize_origin(headers.get("origin", ""))
+    if not origin:
+        return
+    allowed = {_normalize_origin(o) for o in site.get("allowed_origins") or []}
+    if origin not in allowed:
+        raise PermissionError("origin_not_allowed")
 
 
 def _reserve_quota(site: dict[str, Any]) -> None:
@@ -1075,13 +1103,15 @@ def _get_job_input(content_hash: str, headers: dict[str, str]) -> dict[str, Any]
 
 
 def _audio_url(audio_key: str | None) -> str | None:
+    """Return the permanent CloudFront link for a stored audio or video file.
+
+    Keys are ``audio/<content hash>.wav`` and ``video/<content hash>.mp4``.
+    The content hash never maps to different bytes, so the link never expires
+    and the CDN may cache it for good.
+    """
     if not audio_key:
         return None
-    return _s3.generate_presigned_url(
-        "get_object",
-        Params={"Bucket": AUDIO_BUCKET, "Key": audio_key},
-        ExpiresIn=3600,
-    )
+    return f"https://{CLOUDFRONT_DOMAIN}/{audio_key}"
 
 
 def _get_job(content_hash: str, headers: dict[str, str]) -> dict[str, Any]:
