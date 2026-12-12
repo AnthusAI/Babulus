@@ -63,9 +63,6 @@ def deploy(
     cfg = load_config()
     mapping = {
         "ApiEndpoint": "api_endpoint",
-        "CognitoClientId": "cognito_client_id",
-        "UserPoolId": "user_pool_id",
-        "CognitoDomain": "cognito_domain",
         "BatchQueue": "batch_queue",
         "AudioBucket": "s3_bucket",
         "CloudFrontDomain": "cloudfront_domain",

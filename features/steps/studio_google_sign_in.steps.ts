@@ -70,6 +70,55 @@ Given("the Studio auth stack is synthesized for the {string} branch", (branch: s
   synthesized = Object.values(synthesizedById).filter((resource) => resource.Type.startsWith("AWS::Cognito::"));
 });
 
+function parameterNamed(name: string): CfnResource {
+  const found = Object.values(synthesizedById).filter((resource) => resource.Type === "AWS::SSM::Parameter" && resource.Properties.Name === name);
+  assert.equal(found.length, 1, `expected one SSM parameter named ${name}`);
+  return found[0];
+}
+
+function referencedId(value: unknown): string | undefined {
+  return typeof value === "object" && value !== null && "Ref" in value ? String((value as { Ref: string }).Ref) : undefined;
+}
+
+Then("the user pool has a group named {string}", (name: string) => {
+  const groups = resourcesOfType("AWS::Cognito::UserPoolGroup").filter((group) => group.Properties.GroupName === name);
+  assert.equal(groups.length, 1);
+});
+
+Then("nothing in the stack adds anyone to the operators group", () => {
+  assert.equal(resourcesOfType("AWS::Cognito::UserPoolUserToGroupAttachment").length, 0);
+});
+
+Then("the stack writes the SSM parameter {string} holding the user pool's id", (name: string) => {
+  const parameter = parameterNamed(name);
+  assert.equal(parameter.Properties.Type, "String");
+  const poolIds = Object.entries(synthesizedById).filter(([, resource]) => resource.Type === "AWS::Cognito::UserPool").map(([id]) => id);
+  assert.equal(poolIds.length, 1);
+  assert.equal(referencedId(parameter.Properties.Value), poolIds[0]);
+});
+
+Then("the stack writes the SSM parameter {string} holding only the web client's id", (name: string) => {
+  const parameter = parameterNamed(name);
+  const webClientId = Object.entries(synthesizedById).find(([, resource]) => resource === webClient())?.[0];
+  assert.ok(webClientId);
+  assert.equal(referencedId(parameter.Properties.Value), webClientId);
+});
+
+Then("the published client ids do not include the Prospectus client", () => {
+  const prospectusId = Object.entries(synthesizedById).find(([, resource]) => resource === clientNamed("prospectus-google-only"))?.[0];
+  assert.ok(prospectusId);
+  const parameter = parameterNamed("/babulus/studio/main/auth/client-ids");
+  assert.ok(!JSON.stringify(parameter.Properties.Value).includes(prospectusId));
+});
+
+Then("the web client has no secret", () => {
+  assert.equal(webClient().Properties.GenerateSecret ?? false, false);
+});
+
+Then("the web client uses only the authorization code flow", () => {
+  assert.deepEqual(webClient().Properties.AllowedOAuthFlows, ["code"]);
+});
+
 Then("the user pool lets only administrators create users", () => {
   const [pool] = resourcesOfType("AWS::Cognito::UserPool");
   assert.equal(pool.Properties.AdminCreateUserConfig.AllowAdminCreateUserOnly, true);

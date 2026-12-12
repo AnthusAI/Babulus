@@ -306,10 +306,13 @@ def _json_default(value: Any) -> Any:
 
 
 def _require_operator(headers: dict[str, str]) -> None:
-    """Require a verified Cognito operator access token on the request.
+    """Require a verified Studio-pool operator access token on the request.
 
-    Verified here as well as in the API authorizer because the job-mutation
-    routes carry no authorizer (Batch workers present a job token instead).
+    The API's JWT authorizer only checks the signature, issuer, expiry and
+    audience; it knows nothing about groups or token types. This check adds
+    them: an access token for a member of the operators group. It also covers
+    the job-mutation routes, which carry no authorizer because Batch workers
+    present a job token instead.
 
     :param headers: Lower-cased request headers.
     :raises PermissionError: If the bearer token is not a valid operator
@@ -1873,8 +1876,9 @@ def _alert_session(body: dict[str, Any]) -> dict[str, Any]:
 
     Unauthenticated on purpose: a worker whose refresh token is already dead
     cannot present a bearer token, yet that is exactly when it needs help.
-    Abuse is bounded by verifying the email is a real Cognito user and
-    rate-limiting per email/kind via a DynamoDB TTL item.
+    Abuse is bounded by verifying the email belongs to a person who has signed
+    in to the Studio user pool and rate-limiting per email/kind via a DynamoDB
+    TTL item.
 
     :param body: ``{"operator_email", "kind", "machine"}``.
     :returns: 200 on send, 404 for unknown user, 429 when rate-limited.
@@ -1887,16 +1891,22 @@ def _alert_session(body: dict[str, Any]) -> dict[str, Any]:
 
     if not USER_POOL_ID:
         return _response(503, {"error": "alerts_not_configured"})
+    # People sign in with Google, so their pool username is a generated
+    # "Google_<id>" and only their email attribute matches the address.
+    filter_value = operator_email.replace("\\", "").replace('"', "")
     try:
-        _cognito.admin_get_user(
+        found = _cognito.list_users(
             UserPoolId=USER_POOL_ID,
-            Username=operator_email,
+            Filter=f'email = "{filter_value}"',
+            Limit=1,
         )
     except ClientError as exc:
         code = exc.response.get("Error", {}).get("Code", "")
-        if code in ("UserNotFoundException", "ResourceNotFoundException"):
+        if code == "ResourceNotFoundException":
             return _response(404, {"error": "unknown_operator"})
         return _response(500, {"error": "lookup_failed"})
+    if not found.get("Users"):
+        return _response(404, {"error": "unknown_operator"})
 
     rate_key = f"alert:{operator_email}:{kind}"
     now = int(time.time())

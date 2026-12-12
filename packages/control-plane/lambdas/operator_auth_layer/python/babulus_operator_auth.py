@@ -1,11 +1,16 @@
-"""Cognito operator access-token verification shared by Babulus Lambdas.
+"""Operator access-token verification for the Babulus router.
 
-The API Gateway authorizer and the router both call
-:func:`verify_operator_token`. A token passes only when its RS256 signature
-verifies against the user pool's published JWKS, its issuer is exactly the
-configured user pool, it has not expired, it is an access token, and it was
-issued to one of the allowed Babulus app clients. Missing configuration
-denies every token.
+Operators sign in on the Studio (babul.us) Cognito user pool; the control plane
+owns no pool. API Gateway's JWT authorizer turns away requests without a valid
+Studio-pool token, and the router calls :func:`verify_operator_token` on every
+operator route. It also covers the routes that carry no authorizer, because a
+Batch worker's single-use job token is not a Cognito token.
+
+A token passes only when its RS256 signature verifies against the user pool's
+published JWKS, its issuer is exactly the configured user pool, it has not
+expired, it is an access token, it was issued to one of the allowed app
+clients, and its user is in the operators group. Missing configuration denies
+every token.
 """
 
 from __future__ import annotations
@@ -66,8 +71,8 @@ OPERATORS_GROUP = "operators"
 def verify_operator_token(token: str) -> dict[str, Any]:
     """Verify a Cognito operator access token and return its claims.
 
-    Reads ``USER_POOL_ID`` and ``ALLOWED_CLIENT_IDS`` (comma-separated)
-    from the environment on every call.
+    Reads ``USER_POOL_ID`` (the Studio user pool) and ``ALLOWED_CLIENT_IDS``
+    (comma-separated Studio app client ids) from the environment on every call.
 
     :param token: The raw JWT from the ``Authorization`` header.
     :returns: The verified token claims.

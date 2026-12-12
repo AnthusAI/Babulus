@@ -51,6 +51,14 @@ Feature: Cloud render containment
     Given a backend definition with a custom resource outside the sealing folder
     Then the worker credential guard rejects it
 
+  Scenario: The published sign-in parameters may be plain strings but never a custom resource
+    Given a backend definition that only publishes the user pool id as a parameter
+    Then the worker credential guard accepts it
+
+  Scenario: A custom resource in the published sign-in parameters module is still rejected
+    Given a backend definition whose published parameters module also makes a custom resource
+    Then the worker credential guard rejects it
+
   Scenario: The old cloud render path is gone from the repository
     Then none of the old render path files exist
 

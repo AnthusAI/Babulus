@@ -175,17 +175,17 @@ read their own voices folder.
   session lives in the machine's secure store; there is no password
   sign-in and no plaintext file. See [CLI sign-in](../cli-login.md).
 
-The CLI and the web console send the Cognito **access** token as
-`Authorization: Bearer <token>`.
+There is one sign-in: the Studio's (babul.us) Cognito user pool. The control plane owns no user pool. The CLI and
+the Studio web app send the Studio pool's **access** token as `Authorization: Bearer <token>`. The Studio's Amplify
+backend publishes the pool id and the app client ids as SSM parameters (`/babulus/studio/main/auth/...`), which the
+control plane stack reads while it deploys.
 
-Operator tokens are verified in two places with the same shared module
-(`babulus_operator_auth`, shipped as a Lambda layer with PyJWT and
-cryptography): the API Gateway Lambda authorizer on `/sites`, `/admin/*`, and
-`/jobs/claimable`, and the router itself on every operator check. A token is
-accepted only when its RS256 signature verifies against the user pool JWKS,
-its issuer is exactly the deployed user pool, it has not expired, its
-`token_use` is `access`, and its `client_id` is the CLI or web console app
-client. Missing verifier configuration denies every request.
+Operator tokens are checked twice. API Gateway's built-in JWT authorizer on `/sites`, `/admin/*`, and
+`/jobs/claimable` turns away any token whose issuer is not the Studio pool, that is expired, or that was not issued to a
+listed Studio app client. Then the router checks every operator route with the shared module `babulus_operator_auth`
+(a Lambda layer with PyJWT and cryptography): the RS256 signature against the pool JWKS, the exact issuer, expiry,
+`token_use` of `access`, the `client_id`, and membership of the pool's `operators` group, which only a person with AWS
+access can grant. Missing verifier configuration denies every request.
 
 The job-mutation routes (`PUT /jobs/{hash}/claim`, `/done`, `/failed`, and
 `POST /jobs/{hash}/presign-upload`) have no gateway authorizer because Batch
@@ -232,8 +232,8 @@ each control's threat, owner, implementation evidence, and review status.
   session in the OS secure store; only short-lived access tokens exist, in
   memory.
 - Operator routes (`/sites`, `/admin/*`, claimable listing) require a Cognito
-  access token whose signature, issuer, expiry, `token_use`, and `client_id`
-  are verified by the Lambda authorizer and again by the router.
+  access token from the Studio pool: the JWT authorizer verifies its issuer, expiry and audience, and the router
+  verifies its signature, `token_use`, `client_id` and `operators` group.
 
 ## Audio delivery
 
