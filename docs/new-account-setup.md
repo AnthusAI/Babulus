@@ -132,8 +132,8 @@ template and repeat from the rerun steps below; new permissions need approval.
 ## 11. Sign in once
 
 Sign in to the Studio at babul.us with Google. That creates your user in the Studio user pool, and the next step needs
-it to exist. (The old operator console, [apps/console](../apps/console/README.md), signed in on the control plane's own
-user pool, which no longer exists. It cannot sign in until it is moved into the Studio.)
+it to exist. The Narration area of the Studio (babul.us/narration) uses the same sign-in; its Operations page appears
+once you are an operator (next step).
 
 ## 12. Make yourself an operator
 

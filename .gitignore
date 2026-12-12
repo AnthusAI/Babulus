@@ -81,3 +81,7 @@ tmp/
 # Kanbus project caches (board data under project/ is tracked)
 project/.overlay/
 project/.cache/
+
+# Playwright output
+test-results/
+playwright-report/

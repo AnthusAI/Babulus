@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/use-auth";
 import { useSettings } from "@/lib/settings-context";
-import { BookOpen, ChevronDown, Settings } from "lucide-react";
+import { AudioLines, BookOpen, ChevronDown, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export function UserNav() {
@@ -30,6 +30,16 @@ export function UserNav() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-64 rounded-xl bg-card p-2" align="end" forceMount>
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            router.push("/narration");
+          }}
+          className="rounded-lg px-3 py-2"
+        >
+          <AudioLines className="mr-2 h-4 w-4 text-muted-foreground" />
+          Narration
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={(e) => {
             e.preventDefault();

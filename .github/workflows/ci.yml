@@ -146,8 +146,8 @@ jobs:
           npm ci
           npm test
 
-  console:
-    name: Console checks
+  studio-e2e:
+    name: Studio browser specs
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -156,22 +156,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
-      - name: Install dependencies
-        working-directory: apps/console
-        run: npm ci
-      - name: Lint
-        working-directory: apps/console
-        run: npm run lint
-      - name: Type check
-        working-directory: apps/console
-        run: npm test
-      - name: Build
-        working-directory: apps/console
-        env:
-          NEXT_DIST_DIR: .next-ci
-        run: npm run build
+          cache: "npm"
+      - name: Install Studio dependencies
+        run: npm ci --workspace=apps/studio-web --include-workspace-root --ignore-scripts --no-audit --no-fund
+      - name: Write a stub amplify_outputs.json
+        working-directory: apps/studio-web
+        run: node scripts/write-stub-amplify-outputs.mjs
       - name: Playwright with mocked API responses
-        working-directory: apps/console
+        working-directory: apps/studio-web
         env:
           CI: "true"
         run: |
@@ -206,7 +198,7 @@ jobs:
 
   deploy:
     name: Deploy
-    needs: [node, speech, console, studio-build]
+    needs: [node, speech, studio-e2e, studio-build]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     permissions:
       id-token: write

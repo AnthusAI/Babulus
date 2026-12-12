@@ -232,6 +232,21 @@ class BackendStack(Stack):
             ),
             projection_type=dynamodb.ProjectionType.ALL,
         )
+        # A site's narrations, newest first, for the Narration area of the
+        # web app. Without it listing one site's jobs would scan the table.
+        # Items without a site_id (video jobs) are simply not indexed.
+        jobs.add_global_secondary_index(
+            index_name="site_id-created_at-index",
+            partition_key=dynamodb.Attribute(
+                name="site_id",
+                type=dynamodb.AttributeType.STRING,
+            ),
+            sort_key=dynamodb.Attribute(
+                name="created_at",
+                type=dynamodb.AttributeType.STRING,
+            ),
+            projection_type=dynamodb.ProjectionType.ALL,
+        )
         # Correlates an AWS Batch "Job State Change" EventBridge event back
         # to its job record. claimed_by is written as f"batch:{jobId}" by
         # _claim_job (router) and independently by the Batch runner itself
@@ -263,6 +278,16 @@ class BackendStack(Stack):
             index_name="site_key-index",
             partition_key=dynamodb.Attribute(
                 name="site_key",
+                type=dynamodb.AttributeType.STRING,
+            ),
+            projection_type=dynamodb.ProjectionType.ALL,
+        )
+        # The sites an Account (a Studio org) owns. Sites with no org_id,
+        # such as ones an operator made before org ownership, are not indexed.
+        sites.add_global_secondary_index(
+            index_name="org_id-index",
+            partition_key=dynamodb.Attribute(
+                name="org_id",
                 type=dynamodb.AttributeType.STRING,
             ),
             projection_type=dynamodb.ProjectionType.ALL,
@@ -627,8 +652,11 @@ class BackendStack(Stack):
         for method, path in [
             (apigwv2.HttpMethod.POST, "/sites"),
             (apigwv2.HttpMethod.GET, "/sites"),
+            (apigwv2.HttpMethod.GET, "/sites/{id}"),
             (apigwv2.HttpMethod.PATCH, "/sites/{id}"),
             (apigwv2.HttpMethod.DELETE, "/sites/{id}"),
+            (apigwv2.HttpMethod.GET, "/sites/{id}/narrations"),
+            (apigwv2.HttpMethod.POST, "/sites/{id}/narrations/{hash}/regenerate"),
         ]:
             http_api.add_routes(
                 path=path,
