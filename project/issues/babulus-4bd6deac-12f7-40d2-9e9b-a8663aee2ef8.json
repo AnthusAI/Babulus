@@ -1,0 +1,25 @@
+{
+  "id": "babulus-4bd6deac-12f7-40d2-9e9b-a8663aee2ef8",
+  "title": "Merge Babulus PR 32 (Ryan merges)",
+  "description": "Merge https://github.com/AnthusAI/Babulus/pull/32. Ryan merges it himself, because the merge deploys the control plane to babulus-production. That deploy includes PR 31's Google-only operator sign-in, the per-site cloud switch and the ECR lifecycle rule.\n\nOpen questions for Ryan\n- Merge PR 32 now, knowing the merge deploys the control plane to babulus-production with those three changes (Google-only operator sign-in, per-site cloud switch, ECR lifecycle rule)?",
+  "type": "task",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:41.738921Z",
+  "updated_at": "2026-12-12T09:06:41.738965Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

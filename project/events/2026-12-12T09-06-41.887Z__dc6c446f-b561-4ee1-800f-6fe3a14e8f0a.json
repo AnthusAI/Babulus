@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "dc6c446f-b561-4ee1-800f-6fe3a14e8f0a",
+  "issue_id": "babulus-51e6a58a-2cdb-4e44-bb6d-b319fbfbda78",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:41.887Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Move Apricity off the Auritus release",
+    "description": "Apricity currently depends on @anthusai/auritus-construct 0.27.1 and the image auritus-worker:0.27.1. Change it to depend on @anthusai/babulus-construct and a babulus-worker image tag instead.\n\nBlocked by 'Turn on Babulus releases', because those artifacts do not exist until a Babulus release is published.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 1,
+    "assignee": null,
+    "parent": "babulus-b9978d97-c754-471e-a2b6-ad5266cfeb89",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}

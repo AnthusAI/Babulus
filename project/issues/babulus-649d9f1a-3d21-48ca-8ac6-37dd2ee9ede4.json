@@ -1,0 +1,25 @@
+{
+  "id": "babulus-649d9f1a-3d21-48ca-8ac6-37dd2ee9ede4",
+  "title": "Rename Auritus to Babulus across the code",
+  "description": "Rename Auritus to Babulus across the code: about 1,270 lines covering class names, env vars, headers, data-auritus-* attributes, the console cookie and the speech markers in the content hash. One clean change, no compatibility shims. Stacked on PR 32.\n\nStatus: PR in progress (PR link to be added).\n\nThis change must keep Ryan's R1 mechanism working: \"there is a key feature in a Auritus that we neee to keep that I'm concerned about losing: the cloud generation mechanism that enables us to do the generation on our own hardware with AWS serving as a fallback if the local hardware doesn't do it in time.\"\nLocal-first generation with the AWS fallback has to behave exactly as before after the rename. The claim fencing and fallback specs (for example packages/speech/features/claim_fencing.feature) must still pass.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "babulus-37246288-ed41-4829-a547-c9ce3d4f8d73",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-12T09:06:43.400092Z",
+  "updated_at": "2026-12-12T09:06:43.452582Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "name": "babulus-plan-filer"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

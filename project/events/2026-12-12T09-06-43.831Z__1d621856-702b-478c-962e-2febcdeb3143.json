@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "event_id": "1d621856-702b-478c-962e-2febcdeb3143",
+  "issue_id": "babulus-47e62ebb-ba18-4768-ae5d-04e1207365d2",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-12T09:06:43.831Z",
+  "actor_id": "home",
+  "payload": {
+    "title": "Korporus footer: approve AnthusAI/Korporus#11",
+    "description": "AnthusAI/Korporus#11 (https://github.com/AnthusAI/Korporus/pull/11) needs a code owner's approval before it can merge.",
+    "issue_type": "task",
+    "status": "open",
+    "priority": 3,
+    "assignee": null,
+    "parent": "babulus-37246288-ed41-4829-a547-c9ce3d4f8d73",
+    "labels": [],
+    "agent": {
+      "platform": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "name": "babulus-plan-filer"
+    }
+  }
+}
