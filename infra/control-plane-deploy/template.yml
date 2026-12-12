@@ -31,13 +31,8 @@ Parameters:
     Type: String
     Default: ""
     Description: Optional ARN of the customer managed key that encrypts the bootstrap assets bucket
-  GoogleOAuthSecretArn:
-    Type: String
-    Default: ""
-    Description: Optional ARN of an existing Secrets Manager secret the stack reads through a dynamic reference
 
 Conditions:
-  HasGoogleOAuthSecret: !Not [!Equals [!Ref GoogleOAuthSecretArn, ""]]
   HasBootstrapBucketKey: !Not [!Equals [!Ref BootstrapBucketKmsKeyArn, ""]]
 
 Resources:
@@ -83,9 +78,9 @@ Resources:
             Resource:
               - !Sub arn:${AWS::Partition}:s3:::babuluscontrolplane-*
               - !Sub arn:${AWS::Partition}:s3:::babuluscontrolplane-*/*
-          - Sid: CognitoReadUsers
+          - Sid: CognitoLookUpUsers
             Effect: Allow
-            Action: cognito-idp:AdminGetUser
+            Action: cognito-idp:ListUsers
             Resource: !Sub arn:${AWS::Partition}:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/*
           - Sid: SesSend
             Effect: Allow
@@ -190,9 +185,11 @@ Resources:
               - organizations:*
               - account:*
             Resource: "*"
-          - Sid: NeverTouchProtectedUserPool
+          # The Studio user pool is protected, but the router looks a person up
+          # by email there (read-only, and its own policy names the one pool).
+          - Sid: NeverTouchProtectedUserPoolExceptLookingUpUsers
             Effect: Deny
-            Action: "*"
+            NotAction: cognito-idp:ListUsers
             Resource: !Ref ProtectedUserPoolArns
 
   ControlPlaneCfnExecResources:
@@ -203,6 +200,14 @@ Resources:
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
+          # The stack reads the Studio's user pool id and app client ids from
+          # these parameters, which CloudFormation resolves while it deploys.
+          - Sid: ReadStudioAuthParameters
+            Effect: Allow
+            Action:
+              - ssm:GetParameter
+              - ssm:GetParameters
+            Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/babulus/studio/*/auth/*
           - Sid: SnsTopics
             Effect: Allow
             Action:
@@ -328,13 +333,6 @@ Resources:
             Resource:
               - !Sub arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:BabulusControlPlane-*
               - !Sub arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:GoogleOAuthSecret*
-          - Sid: ReadExistingGoogleSecret
-            Effect: Allow
-            Action: secretsmanager:GetSecretValue
-            Resource: !If
-              - HasGoogleOAuthSecret
-              - !Ref GoogleOAuthSecretArn
-              - !Sub arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:BabulusControlPlane-*
           - Sid: SpendBudget
             Effect: Allow
             Action:
@@ -778,6 +776,12 @@ Resources:
                     StringEquals:
                       kms:ViaService: !Sub s3.${AWS::Region}.amazonaws.com
                 - !Ref AWS::NoValue
+              - Sid: ReadStudioAuthParameters
+                Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                  - ssm:GetParameters
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/babulus/studio/*/auth/*
               - Sid: ReadDeployContext
                 Effect: Allow
                 Action: ssm:GetParameter

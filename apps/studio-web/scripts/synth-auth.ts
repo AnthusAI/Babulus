@@ -6,6 +6,7 @@ import { defineBackend } from "@aws-amplify/backend";
 import { Template } from "aws-cdk-lib/assertions";
 import { auth, applyGoogleEmailVerifiedMapping, dependOnGoogleProvider, restrictToGoogleSignIn } from "../amplify/auth/resource.js";
 import { applyCognitoDomainPrefix, resolveCognitoDomainPrefix } from "../amplify/auth/cognito-domain.js";
+import { publishAuthParameters } from "../amplify/auth/published-parameters.js";
 import { addProspectusGoogleOnlyClient } from "../amplify/auth/prospectus-google-client.js";
 import { resolveAuthRedirectUrls } from "../amplify/auth/redirect-urls.js";
 
@@ -20,8 +21,13 @@ applyGoogleEmailVerifiedMapping(backend.auth.stack);
 dependOnGoogleProvider(backend.auth.stack, backend.auth.resources.cfnResources.cfnUserPoolClient);
 applyCognitoDomainPrefix(backend.auth.stack, resolveCognitoDomainPrefix());
 addProspectusGoogleOnlyClient(backend.auth.stack, backend.auth.resources.userPool, resolveAuthRedirectUrls());
+publishAuthParameters(
+  backend.auth.stack,
+  { userPoolId: backend.auth.resources.userPool.userPoolId, clientIds: [backend.auth.resources.userPoolClient.userPoolClientId] },
+  process.env,
+);
 const resources = Template.fromStack(backend.auth.stack).toJSON().Resources as Record<string, { Type: string }>;
 const relevant = Object.fromEntries(
-  Object.entries(resources).filter(([, resource]) => resource.Type.startsWith("AWS::Cognito::") || resource.Type === "Custom::AmplifySecretFetcherResource"),
+  Object.entries(resources).filter(([, resource]) => resource.Type.startsWith("AWS::Cognito::") || resource.Type === "AWS::SSM::Parameter" || resource.Type === "Custom::AmplifySecretFetcherResource"),
 );
 console.log(`SYNTH=${JSON.stringify(relevant)}`);

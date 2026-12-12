@@ -62,35 +62,25 @@ service, command = argv[0], argv[1]
 
 if (service, command) == ("sts", "get-caller-identity"):
     print(state["account"])
-elif service == "secretsmanager":
-    secrets = state["secrets"]
-    if command == "describe-secret":
-        name = option("--secret-id")
-        if name not in secrets:
-            fail("ResourceNotFoundException", "Secrets Manager can't find the specified secret.")
-        print(secrets[name]["arn"])
-    elif command == "create-secret":
-        name = option("--name")
-        secrets[name] = {"arn": "arn:aws:secretsmanager:us-east-1:" + state["account"] + ":secret:" + name + "-AbCdEf", "value": received[0]["content"]}
-        save()
-        print(secrets[name]["arn"])
-    elif command == "put-secret-value":
-        secrets[option("--secret-id")]["value"] = received[0]["content"]
-        save()
 elif service == "ssm":
     if command == "get-parameter":
-        if state.get("context") is None:
-            fail("ParameterNotFound", "Parameter not found.")
-        print(state["context"])
+        name = option("--name")
+        if name == "/babulus/control-plane/deploy-context":
+            if state.get("context") is None:
+                fail("ParameterNotFound", "Parameter not found.")
+            print(state["context"])
+        else:
+            if name not in state["parameters"]:
+                fail("ParameterNotFound", "Parameter not found.")
+            print(state["parameters"][name])
     elif command == "put-parameter":
         state["context"] = received[0]["content"]
         save()
 elif service == "cognito-idp":
     pool = option("--user-pool-id")
     if command == "list-user-pools":
-        if option("--query").startswith("UserPools[?"):
-            matches = [p["Id"] for p in state["pools"] if p["Name"].startswith("BabulusUserPool")]
-            print(matches[0] if matches else "None")
+        if "!starts_with(Name, `BabulusUserPool`)" in option("--query"):
+            print("\t".join(p["Id"] for p in state["pools"] if not p["Name"].startswith("BabulusUserPool")) or "None")
         else:
             print("pool-stub")
     elif command == "get-group":
@@ -198,19 +188,19 @@ def install(
     account: str,
     *,
     context_json: str | None = None,
-    secrets: dict[str, dict[str, str]] | None = None,
     pools: list[dict[str, str]] | None = None,
     users: list[dict[str, str]] | None = None,
     groups: dict[str, list[str]] | None = None,
+    parameters: dict[str, str] | None = None,
 ) -> FakeAws:
     """Create a fake AWS account in a new temporary directory.
 
     :param account: The account id ``sts get-caller-identity`` reports.
     :param context_json: The deploy-context parameter's value, or None when unset.
-    :param secrets: Existing secrets by name, each ``{"arn", "value"}``.
     :param pools: User pools as ``{"Name", "Id"}``.
     :param users: Pool users as ``{"Username", "email"}``.
     :param groups: Existing groups by pool id.
+    :param parameters: Parameter Store values by name (other than the deploy context).
     :returns: The fake account.
     """
     root = Path(tempfile.mkdtemp(prefix="fake-aws-"))
@@ -230,10 +220,10 @@ def install(
             {
                 "account": account,
                 "context": context_json,
-                "secrets": secrets or {},
                 "pools": pools or [],
                 "users": users or [],
                 "groups": groups or {},
+                "parameters": parameters or {},
                 "members": [],
             }
         ),

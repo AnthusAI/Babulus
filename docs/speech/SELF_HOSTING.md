@@ -15,18 +15,13 @@ Optional: a Google Cloud OAuth 2.0 client if you want Google as a Cognito
 external IdP for hosted UI or future flows. It is not required for
 `babulus login`.
 
-## 1. Google OAuth client (optional Cognito IdP)
+## 1. Sign-in comes from the Studio
 
-Skip this section if operators only use native pool users and
-`babulus login --username`.
-
-1. In [Google Cloud Console](https://console.cloud.google.com/), create an OAuth
-   client of type **Web application**.
-2. Authorized redirect URIs must include the Cognito hosted UI callback for
-   your user pool (after deploy, Cognito shows the exact URL).
-3. Store `client_id` and `client_secret` in the stack's Secrets Manager secret
-   (`GoogleOAuthSecret`) as JSON keys `client_id` and `client_secret`, or pass
-   `google_oauth_secret_arn` CDK context if you manage the secret separately.
+The control plane has no user pool or Google client of its own. Operators sign in with Google on the Studio's (babul.us)
+Cognito user pool, and the API's JWT authorizer accepts that pool's tokens. Deploy the Studio first: its Amplify backend
+publishes the pool id and app client ids as SSM parameters under `/babulus/studio/main/auth/`, which the control plane
+reads while it deploys. To trust a different Studio deployment, pass `studio_auth_ssm_prefix` CDK context. See
+[new-account-setup.md](../new-account-setup.md) and [cli-login.md](../cli-login.md).
 
 ## 2. Deploy the backend
 
@@ -36,7 +31,7 @@ pip install -e ".[dev]"
 babulus deploy
 ```
 
-`babulus deploy` runs CDK against `cdk/` and writes API endpoints, Cognito ids,
+`babulus deploy` runs CDK against `cdk/` and writes API endpoints
 and table names into the local Babulus config file.
 
 Context knobs (optional):

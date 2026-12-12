@@ -19,8 +19,8 @@ them up by name.
 | 5 | `infra/babul-us-edge` | Person | Step 3, certificate |
 | 6 | CDK bootstrap | Person | Nothing |
 | 7 | Private settings | Person | Step 6 |
-| 8 | Google sign-in client | Person | Step 7, Google Cloud console |
-| 9 | `infra/control-plane-deploy` | Person | Steps 2, 3, 5, 6, 8 |
+| 8 | Check the Studio published its sign-in | Person | Step 3 |
+| 9 | `infra/control-plane-deploy` | Person | Steps 2, 3, 5, 6 |
 | 10 | Control plane | Pipeline | Steps 7, 8, 9 |
 | 11 | First sign-in | Person | Step 10 |
 | 12 | Make yourself an operator | Person | Step 11 |
@@ -46,8 +46,9 @@ Get the two GitHub ids with `gh api repos/AnthusAI/Babulus --jq '.owner.id, .id'
 
 ## 3. Run the first Studio build
 
-Merge to `main`, or rerun the Deploy job. The build creates the Studio's Cognito user pool and assets bucket, which the
-next steps need.
+Merge to `main`, or rerun the Deploy job. The build creates the Studio's Cognito user pool (with its `operators` group)
+and assets bucket, which the next steps need. It also publishes the pool's id and the app client ids that issue tokens as
+SSM parameters under `/babulus/studio/main/auth/`, which the control plane reads when it deploys.
 
 ## 4. Give the Studio its server role: `infra/studio-server-role`
 
@@ -96,24 +97,18 @@ AWS_PROFILE=<profile> infra/control-plane-deploy/write-deploy-context.sh --accou
 
 The values end up in Parameter Store as a SecureString, which is the place to change them later.
 
-## 8. Store the Google sign-in client
+## 8. Check the Studio published its sign-in
 
-The control plane signs people in with Google and nothing else. In the Google Cloud console, create an OAuth client of
-type **Web application**. Its authorized redirect URI is
-`https://<domain prefix>.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`, where the prefix is
-`babulus-control-plane-auth` unless you set `cognito_domain_prefix` in the private settings.
+There is one sign-in: people use Google on the Studio's user pool, and the control plane accepts that pool's tokens. The
+control plane owns no user pool and no Google client. Check that the first Studio build published what the control plane
+reads:
 
 ```bash
-AWS_PROFILE=<profile> infra/control-plane-deploy/set-google-client.sh --account <account id>
+aws ssm get-parameters-by-path --profile <profile> --region us-east-1 --path /babulus/studio/main/auth
 ```
 
-It asks for the client id and the client secret. The secret is read without echo and never printed or placed on a
-command line. It stores both in the Secrets Manager secret `babulus-control-plane-google-oauth` and adds that secret's
-address to the deploy-context parameter as `google_oauth_secret_arn`. It needs step 7 done first, because it adds to
-that parameter. Run it again to rotate the client.
-
-Skipping this step would let the first deploy create a secret holding `REPLACE_ME`, and Google sign-in would not work
-until a person fixed it.
+It lists `user-pool-id` and `client-ids`. If it lists nothing, the Studio build on `main` has not run since this was
+added; rerun it (step 3). The control plane deploy fails, changing nothing, while the parameters are missing.
 
 ## 9. Create the deploy roles: `infra/control-plane-deploy`
 
@@ -123,8 +118,7 @@ Review the permissions in the template first. Then:
 AWS_PROFILE=<profile> infra/control-plane-deploy/bootstrap.sh --account <account id>
 ```
 
-It stops and names the step to go back to if something is missing. When the Google secret from step 8 exists it passes
-its address to the template, which lets the execution role read exactly that secret. It shows the change set and asks before applying
+It stops and names the step to go back to if something is missing. It shows the change set and asks before applying
 (`--plan-only` applies nothing), sets the repository variable `CONTROL_PLANE_DEPLOY_ROLE_ARN`, and checks that the
 deployed template matches `main`. It is safe to rerun. Why this is by hand: the roles are what the pipeline deploys with, and it is denied
 from changing them, so that merged code can't widen its own permissions.
@@ -137,26 +131,27 @@ template and repeat from the rerun steps below; new permissions need approval.
 
 ## 11. Sign in once
 
-Open the console (see [apps/console/README.md](../apps/console/README.md)) and choose **Sign in with Google**. The
-console will say you are not an operator yet, which is expected. The sign-in created your user in the control plane
-user pool, and the next step needs it to exist.
+Sign in to the Studio at babul.us with Google. That creates your user in the Studio user pool, and the next step needs
+it to exist. (The old operator console, [apps/console](../apps/console/README.md), signed in on the control plane's own
+user pool, which no longer exists. It cannot sign in until it is moved into the Studio.)
 
 ## 12. Make yourself an operator
 
-An operator token is accepted only for a user in the control plane user pool's `operators` group. Anyone with a Google
+An operator token is accepted only for a user in the Studio user pool's `operators` group. Anyone with a Google
 account can sign in to that pool, so membership is what makes an operator, and only a person with an administrator
-session can grant it. The group does not exist until this script creates it, so nobody is an operator by default.
+session can grant it. The Studio's Amplify backend creates the group empty, so nobody is an operator by default.
 
 ```bash
 AWS_PROFILE=<profile> infra/control-plane-deploy/add-operator.sh --account <account id> --email <their address>
 ```
 
-It finds the pool whose name starts `BabulusUserPool`, creates the group if it is missing, finds the user by email and
-adds them. If nobody has signed in with that address yet it says so and stops. Add `--remove` to take the role away;
-their existing tokens stop working when they expire, within an hour. After being added, a person signs in again to
-get a token that carries the group.
+It reads the pool id from `/babulus/studio/main/auth/user-pool-id`, finds the user by email and adds them to the group.
+If the Studio has not published its pool, or nobody has signed in with that address yet, it says so and stops. Add
+`--remove` to take the role away; their existing tokens stop working when they expire, within an hour. After being
+added, a person signs in again (`babulus login` for a local worker) to get a token that carries the group.
 
-An operator then turns the cloud fallback on for each site on the console's **Sites** page, by entering the
+An operator then turns the cloud fallback on for each site (today with `PATCH /sites/{id}`; the Studio's narration area will
+add a page for it), by entering the
 Prospectus Account UUID that pays for it. Until then no site can use the cloud.
 
 ## What must be rerun by hand later
@@ -165,9 +160,10 @@ Prospectus Account UUID that pays for it. Until then no site can use the cloud.
 |---|---|
 | `infra/control-plane-deploy/template.yml` changes | Merge, run `bootstrap.sh`, rerun the workflow |
 | A Cognito user pool is added to the account | Run `bootstrap.sh`, because the protected list is a snapshot |
+| The Studio's user pool or app client is replaced | Rerun the Studio build on `main` (it rewrites the SSM parameters), then rerun the control plane workflow |
 | Any other `infra/` template changes | Rerun that stack's command above |
-| A private setting changes | Edit your values file, run `write-deploy-context.sh`, rerun the workflow. The script keeps the `google_oauth_secret_arn` already stored unless your values file names one |
-| The Google client changes or rotates | Run `set-google-client.sh`, then rerun the workflow |
+| A private setting changes | Edit your values file, run `write-deploy-context.sh`, rerun the workflow |
+| The Google client changes or rotates | Change the Amplify secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and rebuild the Studio (see [google-sign-in.md](google-sign-in.md)); the control plane is not involved |
 | Someone joins or leaves the operators | Run `add-operator.sh` (with `--remove` to take the role away) |
 
 Adding a step the pipeline doesn't perform? Add it to this guide in the same change.

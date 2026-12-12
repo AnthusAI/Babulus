@@ -3,6 +3,11 @@
 The operator console for the Babulus control plane: job monitoring, costs, worker and queue health, and the sites that
 may use the service, including the cloud switch for each site. It runs on your own machine only and is never deployed.
 
+> **Sign-in is moving.** The control plane no longer has a Cognito user pool: operators sign in on the Studio's
+> (babul.us) pool, and `WebConsoleClientId`, `ApiUrl` and the hosted UI domain below describe the old pool, which is
+> gone. This console cannot sign in until its screens move into the Studio's narration area, which also deletes this
+> app. Until then use `babulus login` and the API directly.
+
 ## Signing in
 
 Google is the only way in. **Sign in with Google** sends the browser to the control plane's Cognito hosted UI

@@ -16,7 +16,8 @@ defines:
   every IAM role the stack creates. It allows only the actions those roles use,
   scoped to the stack's names where AWS offers name-based ARNs, and denies all
   `iam:*`, `organizations:*` and `account:*` actions and every action on the
-  protected Cognito user pool.
+  protected Cognito user pools except looking up users (`cognito-idp:ListUsers`), which the router does
+  to check an address before it sends a worker alert.
 - **`babulus-control-plane-cfn-exec`**, the role CloudFormation assumes while
   it changes the stack (`cdk deploy --role-arn`). It can create, update and
   delete only the resource types in the stack. It can create roles only under
@@ -76,9 +77,12 @@ values file stays outside the repository. The SSM parameter holds one JSON objec
 context names the stack reads. The workflow masks every value in the logs and
 never prints the object or uploads `cdk.out`.
 
-Sign-in is Google only: the user pool's app clients list Google (and SAML, only if `saml_metadata_url` is set) as their
-providers, never the pool's own username and password sign-in. Operators are the members of the pool's `operators`
-group; `infra/control-plane-deploy/add-operator.sh` manages it.
+There is one sign-in. The stack owns no user pool, Google client or hosted sign-in domain. Operators sign in with
+Google on the Studio's (babul.us) user pool, and API Gateway's JWT authorizer accepts that pool's tokens. The Studio's
+Amplify backend publishes the pool id and the app client ids as SSM parameters
+(`/babulus/studio/main/auth/user-pool-id` and `/babulus/studio/main/auth/client-ids`), and CloudFormation reads them while
+it deploys, so nothing is copied by hand. The deploy fails, changing nothing, if the Studio has not published them yet.
+Operators are the members of the Studio pool's `operators` group; `infra/control-plane-deploy/add-operator.sh` manages it.
 
 Required key:
 
@@ -87,12 +91,8 @@ Required key:
 Keys the stack reads, set only the ones that apply:
 
 - `account`, `region`
-- `google_oauth_secret_arn`: the full ARN of the Secrets Manager secret
-  `babulus-control-plane-google-oauth`, JSON `{client_id, client_secret}`. Written for you by
-  `infra/control-plane-deploy/set-google-client.sh`, never by hand. When it is set the stack reads that secret. When it
-  is missing the stack makes its own secret holding `REPLACE_ME` placeholders, which a later deploy could reset, so set
-  it before the first deploy. `bootstrap.sh` finds the same secret by name and lets the execution role read it.
-- `cognito_domain_prefix` (default `babulus-control-plane-auth`), `saml_metadata_url`
+- `studio_auth_ssm_prefix` (default `/babulus/studio/main/auth`): where the Studio publishes its sign-in. Change it only
+  to trust a different Studio deployment; the deploy roles may read `/babulus/studio/*/auth/*`.
 - `worker_image_tag`
 - `alert_from_address`, `daily_site_quota`
 - `claim_timeout_seconds`, `race_seconds`, `retention_days`

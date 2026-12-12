@@ -45,9 +45,6 @@ def default_config() -> dict[str, Any]:
     return {
         "api_endpoint": "",
         "region": "us-east-1",
-        "cognito_client_id": "",
-        "user_pool_id": "",
-        "cognito_domain": "",
         "batch_queue": "",
         "s3_bucket": "",
         "cloudfront_domain": "",

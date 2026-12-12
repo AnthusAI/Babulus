@@ -57,8 +57,8 @@ its sign-in file.
 A cloud worker (AWS Batch) never reads a stored session. It keeps its single-use,
 job-scoped token and its IAM role.
 
-A request refused with 403 means the person's sign-in has no Babulus access to the
-Account; ask an owner of the Account to give it access.
+A request refused with 403 means the person's sign-in is not an operator yet (see "Becoming an operator" below) or has
+no Babulus access to the Account; ask an owner of the Account to give it access.
 
 ## Switching on remote sign-in for a deployment
 
@@ -76,8 +76,15 @@ environment, never from the repository:
 | `BABULUS_CLI_INVOKER_ROLE_ARN` | The ARN of the Studio server role (`babulus-studio-server`, the `RoleArn` output of `infra/studio-server-role/template.yml`): the only principal that may invoke the pages function. |
 | `BABULUS_ALARM_TOPIC_ARN` | Optional SNS topic the two alarms notify. Without it nobody is notified and synthesis warns. |
 
-The Studio's Cognito app client must also be configured with the jobs API's
-`ALLOWED_CLIENT_IDS` (the control plane accepts only access tokens issued to a listed
-client). The loopback return URL `http://localhost:38512/` (and, with remote sign-in,
-`<origin>/cli/callback`) is added to the web app client by the backend; the sign-in
-file is served only when the client really registers them.
+The command signs in on the Studio's web app client, a public client (no secret) that uses the authorization code flow
+with PKCE. The narration API takes the Studio pool's access tokens as its one sign-in: the Studio's Amplify backend
+publishes the pool id and that client's id as SSM parameters, and the control plane stack trusts exactly those. The
+loopback return URL `http://localhost:38512/` (and, with remote sign-in, `<origin>/cli/callback`) is added to the web app
+client by the backend; the sign-in file is served only when the client really registers them.
+
+## Becoming an operator
+
+Signing in does not make you an operator. The API serves operator routes (and the worker's claim, renew, upload and
+complete calls) only to members of the pool's `operators` group, so a person with AWS access adds you once:
+`infra/control-plane-deploy/add-operator.sh` (see [new-account-setup.md](new-account-setup.md), step 12). Sign in again
+afterwards, because the group is part of the token. Until then the API answers 403.

@@ -67,31 +67,85 @@ def step_repository_keeps_newest(context, count: int) -> None:
     assert rule["action"]["type"] == "expire", rule
 
 
-@then("no Cognito app client allows USER_PASSWORD_AUTH")
-def step_no_password(context) -> None:
-    clients = _resources_of(context, "AWS::Cognito::UserPoolClient")
-    assert clients
-    for client in clients:
-        flows = client["Properties"].get("ExplicitAuthFlows") or []
-        assert "ALLOW_USER_PASSWORD_AUTH" not in flows, flows
+COGNITO_AND_SECRET_TYPES = (
+    "AWS::Cognito::UserPool",
+    "AWS::Cognito::UserPoolClient",
+    "AWS::Cognito::UserPoolIdentityProvider",
+    "AWS::Cognito::UserPoolDomain",
+)
 
 
-@then("every Cognito app client allows SRP sign-in")
-def step_srp(context) -> None:
-    for client in _resources_of(context, "AWS::Cognito::UserPoolClient"):
-        assert "ALLOW_USER_SRP_AUTH" in client["Properties"]["ExplicitAuthFlows"]
+@then("the stack has no Cognito user pool, app client, identity provider or domain")
+def step_no_cognito(context) -> None:
+    for resource_type in COGNITO_AND_SECRET_TYPES:
+        assert not _resources_of(context, resource_type), resource_type
 
 
-@then("every Cognito app client lists Google as its only sign-in provider")
-def step_google_only(context) -> None:
-    clients = _resources_of(context, "AWS::Cognito::UserPoolClient")
-    assert clients
-    for client in clients:
-        providers = client["Properties"]["SupportedIdentityProviders"]
-        assert providers == ["Google"], providers
+@then("the stack has no Secrets Manager secret")
+def step_no_secret(context) -> None:
+    assert not _resources_of(context, "AWS::SecretsManager::Secret")
 
 
-@then('the route "{route_key}" requires the operator authorizer')
+def _parameter_reading(context, ssm_name: str) -> str:
+    parameters = _only_stack(context)["template"]["Parameters"]
+    matches = [
+        logical_id
+        for logical_id, definition in parameters.items()
+        if definition["Type"].startswith("AWS::SSM::Parameter::Value<")
+        and definition["Default"] == ssm_name
+    ]
+    assert len(matches) == 1, (ssm_name, matches)
+    return matches[0]
+
+
+def _the_jwt_authorizer(context) -> dict:
+    authorizers = _resources_of(context, "AWS::ApiGatewayV2::Authorizer")
+    assert len(authorizers) == 1, authorizers
+    assert authorizers[0]["Properties"]["AuthorizerType"] == "JWT"
+    return authorizers[0]["Properties"]["JwtConfiguration"]
+
+
+@then(
+    'the API has one JWT authorizer whose issuer is built from the SSM parameter "{name}"'
+)
+def step_issuer_from_ssm(context, name: str) -> None:
+    issuer = json.dumps(_the_jwt_authorizer(context)["Issuer"])
+    assert f'"Ref": "{_parameter_reading(context, name)}"' in issuer, issuer
+    assert "https://cognito-idp." in issuer, issuer
+
+
+@then('that authorizer\'s audiences come from the SSM parameter "{name}"')
+def step_audience_from_ssm(context, name: str) -> None:
+    audience = _the_jwt_authorizer(context)["Audience"]
+    assert audience == {
+        "Fn::Split": [",", {"Ref": _parameter_reading(context, name)}]
+    }, audience
+
+
+@then("the router's user pool and allowed clients are the same SSM parameters")
+def step_router_same_parameters(context) -> None:
+    functions = {
+        key: value
+        for key, value in _only_stack(context)["template"]["Resources"].items()
+        if value["Type"] == "AWS::Lambda::Function"
+    }
+    router = next(v for k, v in functions.items() if k.startswith("RouterFn"))
+    variables = router["Properties"]["Environment"]["Variables"]
+    assert variables["USER_POOL_ID"] == {
+        "Ref": _parameter_reading(context, "/babulus/studio/main/auth/user-pool-id")
+    }
+    assert variables["ALLOWED_CLIENT_IDS"] == {
+        "Ref": _parameter_reading(context, "/babulus/studio/main/auth/client-ids")
+    }
+
+
+@then("no authorizer function remains")
+def step_no_authorizer_function(context) -> None:
+    resources = _only_stack(context)["template"]["Resources"]
+    assert not [k for k in resources if k.startswith("AuthorizerFn")]
+
+
+@then('the route "{route_key}" requires the JWT authorizer')
 def step_route_authorized(context, route_key: str) -> None:
     routes = [
         r
@@ -99,7 +153,7 @@ def step_route_authorized(context, route_key: str) -> None:
         if r["Properties"]["RouteKey"] == route_key
     ]
     assert len(routes) == 1, route_key
-    assert routes[0]["Properties"]["AuthorizationType"] == "CUSTOM", route_key
+    assert routes[0]["Properties"]["AuthorizationType"] == "JWT", route_key
 
 
 @then("the API allows the PATCH method from a browser")
