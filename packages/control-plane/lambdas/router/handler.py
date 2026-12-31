@@ -86,6 +86,11 @@ DEFAULT_COST_RANGE_DAYS = 31
 
 # Job kinds. A job with no ``kind`` is a speech job.
 JOB_KINDS = ("speech", "video")
+
+COMMERCIALLY_LICENSED_TTS_BACKENDS = ("kokoro", "qwen", "f5", "chatterbox")
+MAX_NARRATION_TEXT_CHARACTERS = int(
+    os.environ.get("MAX_NARRATION_TEXT_CHARACTERS", "5000")
+)
 # Execution-only render options: accepted, but not part of a video job's
 # identity (see ``babulus_content_hash.VIDEO_OUTPUT_OPTIONS``).
 VIDEO_EXECUTION_OPTIONS = ("workers", "framePattern")
@@ -734,6 +739,22 @@ def _arm_fallback(
             raise
 
 
+def _require_backend_permitted_for_site(site: dict[str, Any], tts_backend: str) -> None:
+    """Reject a TTS backend the site may not use.
+
+    Callers choose the backend, so the default list holds only backends whose
+    weights allow commercial use (see ``docs/speech/TTS_LICENSES.md``). An
+    operator can grant a site more by setting ``allowed_tts_backends`` on it.
+
+    :param site: The site record.
+    :param tts_backend: The backend the caller asked for.
+    :raises ValueError: ``unsupported_backend`` when the site may not use it.
+    """
+    permitted = site.get("allowed_tts_backends") or COMMERCIALLY_LICENSED_TTS_BACKENDS
+    if str(tts_backend).strip().lower() not in permitted:
+        raise ValueError("unsupported_backend")
+
+
 def _create_job(body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
     kind = body.get("kind") or "speech"
     if kind not in JOB_KINDS:
@@ -743,7 +764,10 @@ def _create_job(body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]
     site = _site_from_headers(headers)
 
     text = body.get("text") or ""
+    if len(text) > MAX_NARRATION_TEXT_CHARACTERS:
+        raise ValueError("text_too_long")
     tts_backend = body.get("tts_backend") or "kokoro"
+    _require_backend_permitted_for_site(site, tts_backend)
     voice_id = resolve_voice_id(body.get("voice_id"), tts_backend)
     name = body.get("name") or ""
     byline = body.get("byline") or ""
