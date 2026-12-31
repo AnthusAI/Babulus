@@ -465,3 +465,62 @@ def test_admin_jobs_pagination(router_resources: dict[str, object]) -> None:
     p1_hashes = {j["content_hash"] for j in p1_data["jobs"]}
     p2_hashes = {j["content_hash"] for j in p2_data["jobs"]}
     assert len(p1_hashes.intersection(p2_hashes)) == 0
+
+
+def _create_job_with_body(
+    resources: dict[str, object], body: dict[str, object]
+) -> dict[str, object]:
+    """Create a job with an arbitrary request body."""
+    event = resources["event"]("POST", "/jobs", body=body, headers=_site_headers())
+    return resources["handler"].handler(event, None)
+
+
+def test_create_job_rejects_backend_without_commercial_license(
+    router_resources: dict[str, object],
+) -> None:
+    """Refuse a non-commercial backend a caller chose."""
+    for backend in ("higgs", "fish", "coqui", "f5"):
+        response = _create_job_with_body(
+            router_resources, {"text": "Hello", "tts_backend": backend}
+        )
+        assert response["statusCode"] == 400
+        assert (
+            router_resources["response_body"](response)["error"]
+            == "unsupported_backend"
+        )
+
+
+def test_create_job_allows_backend_granted_to_site(
+    router_resources: dict[str, object],
+) -> None:
+    """Let a site use a backend its operator granted explicitly."""
+    router_resources["sites"].update_item(
+        Key={"site_id": "site-1"},
+        UpdateExpression="SET allowed_tts_backends = :granted",
+        ExpressionAttributeValues={":granted": ["kokoro", "higgs"]},
+    )
+    response = _create_job_with_body(
+        router_resources, {"text": "Hello", "tts_backend": "higgs"}
+    )
+    assert response["statusCode"] == 201
+
+
+def test_create_job_rejects_text_over_the_length_cap(
+    router_resources: dict[str, object],
+) -> None:
+    """Refuse narration text longer than the cap."""
+    handler = router_resources["handler"]
+    response = _create_job_with_body(
+        router_resources,
+        {"text": "a" * (handler.MAX_NARRATION_TEXT_CHARACTERS + 1)},
+    )
+    assert response["statusCode"] == 400
+    assert router_resources["response_body"](response)["error"] == "text_too_long"
+
+
+def test_create_job_accepts_a_full_length_article(
+    router_resources: dict[str, object],
+) -> None:
+    """Accept narration text as long as a long magazine article."""
+    response = _create_job_with_body(router_resources, {"text": "word " * 8000})
+    assert response["statusCode"] == 201

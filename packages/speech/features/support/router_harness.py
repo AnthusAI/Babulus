@@ -77,20 +77,25 @@ class RouterHarness:
             None,
         )
 
-    def register_site(self, site_key: str) -> None:
+    def register_site(
+        self, site_key: str, allowed_tts_backends: list[str] | None = None
+    ) -> None:
         """Store an enabled site that owns a site key.
 
         :param site_key: The public site key to register.
+        :param allowed_tts_backends: Backends the operator granted the site
+            beyond the commercially licensed defaults.
         """
-        self.sites_table.put_item(
-            Item={
-                "site_id": f"site-{site_key}",
-                "site_key": site_key,
-                "allowed_origins": ["https://example.com"],
-                "daily_quota": 100,
-                "disabled": False,
-            }
-        )
+        item = {
+            "site_id": f"site-{site_key}",
+            "site_key": site_key,
+            "allowed_origins": ["https://example.com"],
+            "daily_quota": 100,
+            "disabled": False,
+        }
+        if allowed_tts_backends:
+            item["allowed_tts_backends"] = allowed_tts_backends
+        self.sites_table.put_item(Item=item)
 
 
 def start_router(context) -> RouterHarness:

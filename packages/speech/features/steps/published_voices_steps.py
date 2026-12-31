@@ -123,7 +123,7 @@ def step_publish_status(context, status: int) -> None:
 
 
 def _create_voice_job(context, voice: str, backend: str) -> str:
-    _router(context).register_site(SITE_KEY)
+    _router(context).register_site(SITE_KEY, allowed_tts_backends=[backend])
     response = _router(context).call(
         "POST",
         "/jobs",
