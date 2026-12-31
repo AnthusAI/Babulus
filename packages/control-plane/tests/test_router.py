@@ -479,7 +479,7 @@ def test_create_job_rejects_backend_without_commercial_license(
     router_resources: dict[str, object],
 ) -> None:
     """Refuse a non-commercial backend a caller chose."""
-    for backend in ("higgs", "fish", "coqui"):
+    for backend in ("higgs", "fish", "coqui", "f5"):
         response = _create_job_with_body(
             router_resources, {"text": "Hello", "tts_backend": backend}
         )
@@ -516,3 +516,11 @@ def test_create_job_rejects_text_over_the_length_cap(
     )
     assert response["statusCode"] == 400
     assert router_resources["response_body"](response)["error"] == "text_too_long"
+
+
+def test_create_job_accepts_a_full_length_article(
+    router_resources: dict[str, object],
+) -> None:
+    """Accept narration text as long as a long magazine article."""
+    response = _create_job_with_body(router_resources, {"text": "word " * 8000})
+    assert response["statusCode"] == 201

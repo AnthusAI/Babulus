@@ -87,9 +87,9 @@ DEFAULT_COST_RANGE_DAYS = 31
 # Job kinds. A job with no ``kind`` is a speech job.
 JOB_KINDS = ("speech", "video")
 
-COMMERCIALLY_LICENSED_TTS_BACKENDS = ("kokoro", "qwen", "f5", "chatterbox")
+COMMERCIALLY_LICENSED_TTS_BACKENDS = ("kokoro", "qwen", "chatterbox")
 MAX_NARRATION_TEXT_CHARACTERS = int(
-    os.environ.get("MAX_NARRATION_TEXT_CHARACTERS", "5000")
+    os.environ.get("MAX_NARRATION_TEXT_CHARACTERS", "50000")
 )
 # Execution-only render options: accepted, but not part of a video job's
 # identity (see ``babulus_content_hash.VIDEO_OUTPUT_OPTIONS``).

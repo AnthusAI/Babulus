@@ -38,7 +38,7 @@ Recorded 13 September 2026 against the backends Babulus actually ships.
 
 - Checkpoint: [SWivid/F5-TTS](https://huggingface.co/SWivid/F5-TTS) and [mlx-community/F5-TTS](https://huggingface.co/mlx-community/F5-TTS)
 - Code: [SWivid/F5-TTS](https://github.com/SWivid/F5-TTS) (**MIT**)
-- Weights license: **MIT**
+- Weights license: **CC-BY-NC-4.0** (non-commercial; the code is MIT, the pretrained weights follow the Emilia training data). Checked 31 Dec 2026.
 - Platform policy: `mlx-audio` native on Apple Silicon; `f5-tts` fallback on
   NVIDIA/CPU. Model weights fetched at runtime.
 
@@ -47,7 +47,7 @@ Recorded 13 September 2026 against the backends Babulus actually ships.
 - Checkpoint: [ResembleAI/chatterbox](https://huggingface.co/ResembleAI/chatterbox) and [mlx-community/chatterbox-fp16](https://huggingface.co/mlx-community/chatterbox-fp16)
 - Code: `mlx-audio` on Apple Silicon, `chatterbox` / PyTorch on Linux/CUDA
 - Architecture: LLaMA-520M semantic planner (T3) + Matcha-TTS flow matching (S3Gen)
-- Weights license: **Apache-2.0**
+- Weights license: **MIT** on the ResembleAI/chatterbox card (checked 31 Dec 2026)
 - Platform policy: `mlx-audio` native on Apple Silicon; PyTorch on CUDA. Model weights fetched at runtime.
 
 ## Fish Speech (Fish Audio)
